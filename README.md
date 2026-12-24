@@ -6,7 +6,7 @@
 
 One plank, four ball bearings and a rope. Race three other kids down a busy concrete pavement in Maputo, between the mamas' tomatoes, the credit sellers, the shoe shiner and the school kids.
 
-A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne (Game Designer Lead) and Carlos (Test Lead). It began with Natu's memory of kids riding downhill in Maputo. The people and shops are invented, and nobody gets hurt. It's only for the game: real streets have cars, and the cart has no brakes.
+A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne (Game Designer Lead) and Carlos (Test Lead). It began with Natu telling how kids ride these carts downhill in Maputo. The people and shops are invented, and nobody gets hurt. It's only for the game: real streets have cars, and the cart has no brakes.
 
 ![Four carts heading down the pavement](screenshot.png)
 
