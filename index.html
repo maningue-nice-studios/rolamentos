@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-MZ">
+<head>
+<meta charset="utf-8">
+<title>Rolamentos</title>
+<meta name="claude:search" content="A downhill racing game for phone and computer, in Portuguese and English. You ride a home-made cart with ball bearings for wheels down a busy pavement in Maputo, steer with a rope between market stalls and people, and brake with your sandals. Drawn like a sunny poster, seen from behind the cart; a soapbox or gravity racer with a workshop for upgrades.">
+<meta name="description" content="Desce um passeio de Maputo num carrinho de rolamentos. Race a home-made ball-bearing cart down a busy pavement in Maputo.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4FB3BF">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D93A20'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23C9D2D8'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%235E6672'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='9.6' r='1.9'/%3E%3Ccircle cx='21.5' cy='12.8' r='1.9'/%3E%3Ccircle cx='21.5' cy='19.2' r='1.9'/%3E%3Ccircle cx='16' cy='22.4' r='1.9'/%3E%3Ccircle cx='10.5' cy='19.2' r='1.9'/%3E%3Ccircle cx='10.5' cy='12.8' r='1.9'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23D93A20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="title">
+<canvas id="street"></canvas>
+<div id="pad"></div>
+
+<div id="hud">
+  <div class="row">
+    <div class="tag"><b id="place"></b><span data-t="of"></span></div>
+    <div class="tag wide"><canvas id="strip"></canvas><span class="split"><i id="time"></i><i id="speed"></i></span></div>
+    <button class="round sound" type="button"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wave" d="M16 9q3 3 0 6M18.5 6.5q5.5 5.5 0 11"/><path class="cross" d="M16 9l5 6M21 9l-5 6"/></svg></button>
+    <button class="round" id="pauseBtn" type="button"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+  </div>
+  <div class="row">
+    <div id="soles" class="chip" role="img"><svg viewBox="0 0 20 30"><use href="#sole"/></svg><span class="bar"><i></i></span></div>
+    <div id="strikes" class="chip" role="img"><svg viewBox="0 0 24 24"><use href="#tomato"/></svg><svg viewBox="0 0 24 24"><use href="#tomato"/></svg><svg viewBox="0 0 24 24"><use href="#tomato"/></svg></div>
+    <div id="caps" class="chip" role="img"><svg viewBox="0 0 24 24"><use href="#cap"/></svg><b>0</b></div>
+  </div>
+  <p id="hint" role="status"></p>
+</div>
+<div id="big" aria-live="polite"></div>
+<div id="help" hidden><span class="bar"><i></i></span></div>
+<div id="rope"><i></i></div>
+<button id="act" type="button"></button>
+
+<main>
+  <section id="title">
+    <header><p class="kicker" data-t="place"></p><h1></h1></header>
+    <div>
+      <p class="pitch" data-t="pitch"></p>
+      <div id="levels"></div>
+      <div class="buttons"><button id="workBtn" type="button" data-t="workshop"></button><button class="howBtn" type="button" data-t="how"></button><button class="lang" type="button"></button></div>
+      <p class="credits"><span data-t="credits"></span> <b data-t="safe"></b></p>
+    </div>
+  </section>
+
+  <section id="how" class="panel" hidden>
+    <h2 data-t="how"></h2>
+    <ol>
+      <li><svg viewBox="0 0 64 44"><path d="M10 34L32 8l22 26" fill="none" stroke="#C98A3A" stroke-width="4"/><path d="M6 32l52 8" stroke="#8A5B36" stroke-width="8" stroke-linecap="round"/><circle cx="8" cy="33" r="6" fill="#5E6672"/><circle cx="56" cy="39" r="6" fill="#5E6672"/></svg><div><b data-t="how1"></b><p data-t="how1b"></p></div></li>
+      <li><svg viewBox="0 0 64 44"><use href="#sole" x="20" y="3" width="26" height="38"/><path d="M4 40h14M46 40h14" stroke="#C4ADA0" stroke-width="4" stroke-linecap="round"/></svg><div><b data-t="how2"></b><p data-t="how2b"></p></div></li>
+      <li><svg viewBox="0 0 64 44"><circle cx="18" cy="24" r="11" fill="#C9D2D8"/><circle cx="18" cy="24" r="4.5" fill="#FFF4DC"/><circle cx="18" cy="24" r="8" fill="none" stroke="#5E6672" stroke-width="3" stroke-dasharray="3 3"/><path d="M35 14q7 10 0 20M44 9q11 15 0 30M53 4q15 20 0 40" fill="none" stroke="#D93A20" stroke-width="4" stroke-linecap="round"/></svg><div><b data-t="how3"></b><p data-t="how3b"></p></div></li>
+      <li><svg viewBox="0 0 64 44"><use href="#tomato" x="2" y="14" width="26" height="26"/><use href="#tomato" x="36" y="14" width="26" height="26"/><use href="#tomato" x="19" y="0" width="26" height="26"/></svg><div><b data-t="how4"></b><p data-t="how4b"></p></div></li>
+    </ol>
+    <p class="fine" data-t="keys"></p><p class="fine" data-t="touch"></p><p class="fine"><b data-t="safe"></b></p>
+    <div class="buttons"><button id="howClose" class="main" type="button" data-t="close"></button></div>
+  </section>
+
+  <section id="work" class="panel" hidden>
+    <h2 data-t="wTitle"></h2><p id="have"><svg viewBox="0 0 24 24"><use href="#cap"/></svg><span></span></p>
+    <canvas id="bench"></canvas>
+    <div id="shop"></div>
+    <div class="two"><div><b data-t="wPaint"></b><div id="paint"></div></div><label><b data-t="wName"></b><input id="cartName" type="text" maxlength="9" autocomplete="off" spellcheck="false"></label></div>
+    <div class="buttons"><button id="workPlay" class="main" type="button" data-t="play"></button><button id="workClose" type="button" data-t="quit"></button></div>
+  </section>
+
+  <section id="pause" class="panel small" hidden>
+    <h2 data-t="paused"></h2>
+    <div class="buttons"><button id="resumeBtn" class="main" type="button" data-t="resume"></button><button class="againBtn" type="button" data-t="again"></button><button class="lang" type="button"></button><button class="quit" type="button" data-t="quit"></button></div>
+  </section>
+
+  <section id="result" class="panel" hidden>
+    <h2 id="rTitle"></h2><p id="rSub"></p><div id="rStats"></div><p id="rNew"></p>
+    <div class="buttons"><button id="nextBtn" class="main" type="button"></button><button id="rWork" type="button" data-t="workshop"></button><button class="againBtn" type="button" data-t="again"></button><button class="quit" type="button" data-t="quit"></button></div>
+  </section>
+</main>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="sole" viewBox="0 0 20 30"><path d="M10 1c6 0 7 6 6 12s-1 8-1 11-2 5-5 5-5-2-5-5 0-5-1-11S4 1 10 1z" fill="#C98A3A"/><path d="M4 13q6-9 12 0M10 8V4" fill="none" stroke="#5B3B2E" stroke-width="2.6"/></symbol>
+  <symbol id="tomato" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="10" ry="9" fill="#D93A20"/><path d="M12 8l-5-3 4 0 1-4 1 4 4 0z" fill="#2F8757"/><ellipse cx="8" cy="11" rx="2.6" ry="2" fill="#FF9A7A"/></symbol>
+  <symbol id="cap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#B07A12" stroke="#B07A12" stroke-dasharray="2.2 2.2" stroke-width="1.6"/><circle cx="12" cy="12" r="9" fill="#FFCF4A"/><circle cx="12" cy="12" r="4.4" fill="#D93A20"/></symbol>
+</svg>
+<script src="js/config.js"></script><script src="js/texts.js"></script><script src="js/sim.js"></script><script src="js/sprites.js"></script><script src="js/draw.js"></script><script src="js/sound.js"></script><script src="js/main.js"></script>
+</body>
+</html>
