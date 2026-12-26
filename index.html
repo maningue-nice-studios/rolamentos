@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Rolamentos</title>
-<meta name="claude:search" content="A downhill racing game for phone and computer, in Portuguese and English. You ride a home-made cart with ball bearings for wheels down a busy pavement in Maputo, steer with a rope between market stalls and people, and brake with your sandals. Drawn like a sunny poster, seen from behind the cart; a soapbox or gravity racer with a workshop for upgrades.">
-<meta name="description" content="Desce um passeio de Maputo num carrinho de rolamentos. Race a home-made ball-bearing cart down a busy pavement in Maputo.">
+<meta name="claude:search" content="A downhill racing game for phone and computer, in Portuguese and English. You ride a home-made cart with ball bearings for wheels down a busy pavement in Maputo, steer with a rope between potholes, market stalls and people, and brake with your sandals. Drawn like a sunny poster, seen from behind the cart; a soapbox or gravity racer with a workshop for upgrades.">
+<meta name="description" content="Desce a Avenida Albert Luthuli, em Maputo, num carrinho de rolamentos. Race a home-made ball-bearing cart down Avenida Albert Luthuli in Maputo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#4FB3BF">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23D93A20'/%3E%3Ccircle cx='16' cy='16' r='11' fill='%23C9D2D8'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%235E6672'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='16' cy='9.6' r='1.9'/%3E%3Ccircle cx='21.5' cy='12.8' r='1.9'/%3E%3Ccircle cx='21.5' cy='19.2' r='1.9'/%3E%3Ccircle cx='16' cy='22.4' r='1.9'/%3E%3Ccircle cx='10.5' cy='19.2' r='1.9'/%3E%3Ccircle cx='10.5' cy='12.8' r='1.9'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23D93A20'/%3E%3C/svg%3E">
@@ -38,6 +38,7 @@
     <header><p class="kicker" data-t="place"></p><h1></h1></header>
     <div>
       <p class="pitch" data-t="pitch"></p>
+      <p id="whoLabel" data-t="who"></p><div id="riders" role="group" aria-labelledby="whoLabel"></div>
       <div id="levels"></div>
       <div class="buttons"><button id="workBtn" type="button" data-t="workshop"></button><button class="howBtn" type="button" data-t="how"></button><button class="lang" type="button"></button></div>
       <p class="credits"><span data-t="credits"></span> <b data-t="safe"></b></p>
@@ -51,6 +52,7 @@
       <li><svg viewBox="0 0 64 44"><use href="#sole" x="20" y="3" width="26" height="38"/><path d="M4 40h14M46 40h14" stroke="#C4ADA0" stroke-width="4" stroke-linecap="round"/></svg><div><b data-t="how2"></b><p data-t="how2b"></p></div></li>
       <li><svg viewBox="0 0 64 44"><circle cx="18" cy="24" r="11" fill="#C9D2D8"/><circle cx="18" cy="24" r="4.5" fill="#FFF4DC"/><circle cx="18" cy="24" r="8" fill="none" stroke="#5E6672" stroke-width="3" stroke-dasharray="3 3"/><path d="M35 14q7 10 0 20M44 9q11 15 0 30M53 4q15 20 0 40" fill="none" stroke="#D93A20" stroke-width="4" stroke-linecap="round"/></svg><div><b data-t="how3"></b><p data-t="how3b"></p></div></li>
       <li><svg viewBox="0 0 64 44"><use href="#tomato" x="2" y="14" width="26" height="26"/><use href="#tomato" x="36" y="14" width="26" height="26"/><use href="#tomato" x="19" y="0" width="26" height="26"/></svg><div><b data-t="how4"></b><p data-t="how4b"></p></div></li>
+      <li><svg viewBox="0 0 64 44"><path d="M3 24l12-13 20-4 20 6 7 13-11 12-25 3-17-6z" fill="#B7927F"/><path d="M10 24l10-9 15-3 15 5 5 9-9 7-19 3-13-5z" fill="#41293A"/><path d="M18 29l9-6 14 1 8 5-8 3-14 1z" fill="#9A5D45"/></svg><div><b data-t="how5"></b><p data-t="how5b"></p></div></li>
     </ol>
     <p class="fine" data-t="keys"></p><p class="fine" data-t="touch"></p><p class="fine"><b data-t="safe"></b></p>
     <div class="buttons"><button id="howClose" class="main" type="button" data-t="close"></button></div>

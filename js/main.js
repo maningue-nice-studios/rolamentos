@@ -5,10 +5,12 @@
   let touch = matchMedia('(pointer: coarse)').matches;
   let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* no saved game */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* play without saving */ } };
-  store = { caps: 0, open: 1, best: {}, seen: {}, paint: 0, name: '', ...store, gear: { plank: 0, bearing: 0, soles: 0, ...store.gear } };
+  store = { caps: 0, open: 1, best: {}, seen: {}, paint: null, name: '', rider: 0, ...store, gear: { plank: 0, bearing: 0, soles: 0, ...store.gear } };
   let lang = store.lang || (C.FIRST_LANGUAGE !== 'auto' ? C.FIRST_LANGUAGE : /^pt/i.test(navigator.language) ? 'pt' : 'en');
   const T = (k, n) => { const s = TEXT[lang][k]; return n === undefined ? s : s.replace('{n}', n); };
-  const cartName = () => (store.name || T('wDefault')).toUpperCase(), style = () => ({ paint: C.PAINT[store.paint], name: cartName(), gear: store.gear });
+  if (!C.KIDS[store.rider]) store.rider = 0;
+  const kid = () => C.KIDS[store.rider], paint = () => store.paint ?? kid().paint;
+  const cartName = () => (store.name || kid().name).toUpperCase(), style = () => ({ paint: C.PAINT[paint()], name: cartName(), gear: store.gear });
   const secs = t => { const n = t.toFixed(1); return (lang === 'pt' ? n.replace('.', ',') : n) + ' s'; };
   let screen = 'title', level = Math.min(store.open, 3) - 1, run, demo, result = null, clock = 0, acc = 0, last = 0, shake = 0, hintT = 0, endT = 0, told = {}, top = 0, clack = 0, spoke = 0, petals = 0, from = 'title';
 
@@ -17,20 +19,23 @@
     document.documentElement.lang = lang === 'pt' ? 'pt-MZ' : 'en';
     document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.querySelector('h1').textContent = C.NAME;
     document.querySelectorAll('.lang').forEach(b => { b.textContent = T('other'); b.setAttribute('aria-label', T('otherLabel')); b.lang = lang === 'pt' ? 'en' : 'pt'; });
-    $('pauseBtn').setAttribute('aria-label', T('pause')); for (const k of ['soles', 'strikes', 'caps']) $(k).setAttribute('aria-label', T(k)); soundLabel(); levels(); shop(); if (result) showResult(); for (const k in seen) delete seen[k];
+    $('pauseBtn').setAttribute('aria-label', T('pause')); for (const k of ['soles', 'strikes', 'caps']) $(k).setAttribute('aria-label', T(k)); soundLabel(); levels(); riders(); shop(); if (result) showResult(); for (const k in seen) delete seen[k];
   }
   function soundLabel() { document.querySelectorAll('.sound').forEach(b => { b.setAttribute('aria-label', T(SOUND.isOn() ? 'soundOff' : 'soundOn')); b.classList.toggle('off', !SOUND.isOn()); }); }
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
   function levels() {
     $('levels').replaceChildren(...C.LEVELS.map((l, i) => { const b = el('button'); b.type = 'button'; b.disabled = i >= store.open; b.append(el('b', T('levels')[i]), el('span', b.disabled ? T('locked') : T('levelNote')[i]), el('small', b.disabled ? '' : store.best[i] ? T('best', secs(store.best[i])) : T('play'))); b.onclick = () => startRun(i); return b; }));
   }
+  function riders() {
+    $('riders').replaceChildren(...C.KIDS.map((k, i) => { const b = el('button'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 144; g.scale(2.4, 2.4); SPRITES.face(g, k); b.type = 'button'; b.setAttribute('aria-pressed', i === store.rider); b.append(c, el('span', k.name)); b.onclick = () => { store.rider = i; save(); riders(); newDemo(); $('riders').children[i].focus({ preventScroll: true }); }; return b; }));
+  }
   function shop() {
-    $('have').lastElementChild.textContent = T('wHave', store.caps); $('cartName').value = store.name; $('cartName').placeholder = T('wDefault');
+    $('have').lastElementChild.textContent = T('wHave', store.caps); $('cartName').value = store.name; $('cartName').placeholder = kid().name;
     $('shop').replaceChildren(...[['plank', 'wPlank', C.PLANK], ['bearing', 'wBearing', C.BEARING], ['soles', 'wSoles', C.SOLES]].map(([k, t, price]) => {
       const d = el('div'), dots = el('span', undefined, 'dots'), now = store.gear[k], cost = price[now + 1], b = el('button', cost ? T('buy', cost) : T('wMax')); for (let i = 1; i < 3; i++) dots.append(el('i', undefined, i <= now ? 'on' : '')); b.type = 'button'; b.disabled = !cost || store.caps < cost;
       b.onclick = () => { store.caps -= cost; store.gear[k]++; save(); SOUND.start(); SOUND.fx('buy'); shop(); }; d.append(el('b', T(t)), dots, el('p', T(t + 'B')), b); return d;
     }));
-    $('paint').replaceChildren(...C.PAINT.map((c, i) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', T('wPaint') + ' ' + (i + 1)); b.setAttribute('aria-pressed', i === store.paint); b.onclick = () => { store.paint = i; save(); shop(); }; return b; }));
+    $('paint').replaceChildren(...C.PAINT.map((c, i) => { const b = el('button'); b.type = 'button'; b.style.setProperty('--c', c); b.setAttribute('aria-label', T('wPaint') + ' ' + (i + 1)); b.setAttribute('aria-pressed', i === paint()); b.onclick = () => { store.paint = i; save(); shop(); }; return b; }));
   }
 
   // ---------- screens ----------
@@ -39,9 +44,9 @@
     const b = document.querySelector(`#${name} .main`) || document.querySelector(`#${name} button:not(:disabled)`); if (b && !touch) b.focus({ preventScroll: true });
     if (name !== 'run') { drag.on = false; $('rope').classList.remove('on'); hint(''); SOUND.roll(0, 0, false, false); } if (name === 'work') shop(); if (name === 'title') { levels(); newDemo(); }
   }
-  function newDemo() { demo = SIM.newRun(Math.min(store.open, 3) - 1); demo.t = -0.02; DRAW.clear(); for (let i = 0; i < 240; i++) { SIM.drive(demo, demo.carts[0], 0.95, 1 / 60); SIM.step(demo, 1 / 60); } demo.events.length = 0; }
+  function newDemo() { demo = SIM.newRun(Math.min(store.open, 3) - 1, undefined, store.rider); demo.t = -0.02; DRAW.clear(); for (let i = 0; i < 240; i++) { SIM.drive(demo, demo.carts[0], 0.95, 1 / 60); SIM.step(demo, 1 / 60); } demo.events.length = 0; }
   function startRun(i) {
-    level = i; SOUND.start(); SOUND.sleep(false); run = SIM.newRun(level, store.gear); result = null; told = {}; acc = 0; shake = 0; endT = 0; top = 0; drag.on = false; held = false; for (const k in keys) delete keys[k]; DRAW.clear(); $('help').hidden = true; show('run'); if (document.activeElement) document.activeElement.blur();
+    level = i; SOUND.start(); SOUND.sleep(false); run = SIM.newRun(level, store.gear, store.rider); result = null; told = {}; acc = 0; shake = 0; endT = 0; top = 0; drag.on = false; held = false; for (const k in keys) delete keys[k]; DRAW.clear(); $('help').hidden = true; show('run'); if (document.activeElement) document.activeElement.blur();
     if ((store.seen.steer || 0) < 3) { store.seen.steer = (store.seen.steer || 0) + 1; hint(T(touch ? 'hSteerTouch' : 'hSteer'), 6); }
   }
   function finish() {
@@ -76,7 +81,7 @@
       else if (e.k === 'lost') { SOUND.fx('crash'); setTimeout(() => SOUND.fx('lost'), 500); shake = 1; const w = SHOUTS.lost[0]; DRAW.shout(lang === 'pt' ? [w[0]] : [w[0], w[1]], e.o, 4); }
       else if (e.k === 'close') { SOUND.fx('close'); big(T('fClose', C.CLOSE_CAPS), true); } else if (e.k === 'fly') { SOUND.fx('fly'); big(T('fFly'), true); } else if (e.k === 'cap') SOUND.fx('cap');
       else if (e.k === 'worn') { SOUND.fx('worn'); hint(T('hWorn'), 3.5); } else if (e.k === 'finish') { SOUND.fx('finish'); const w = SHOUTS.finish[0]; DRAW.shout(lang === 'pt' ? [w[0]] : [w[0], w[1]], { x: 2.6, z: s.track.length + 5 }, 3); }
-      else { SOUND.fx(e.k); if (e.k === 'hole' || e.k === 'land') shake = 0.6; if (e.k === 'scrape') { shake = 0.4; DRAW.spray('spark', e.c.x + e.side * 0.4, 0.1, e.c.z, 8, e.c.v, -e.side); } }
+      else { SOUND.fx(e.k); if (e.k === 'land') shake = 0.6; if (e.k === 'hole') { shake = 0.3 + e.big * 0.5; once('hole', T('hHole'), 3); if (e.big > 0.5 && clock - spoke > 1.5) { spoke = clock; DRAW.shout(say('hole'), e.c, 1.2); } } if (e.k === 'scrape') { shake = 0.4; DRAW.spray('spark', e.c.x + e.side * 0.4, 0.1, e.c.z, 8, e.c.v, -e.side); } }
     }
     s.events.length = 0;
   }
@@ -88,12 +93,12 @@
   // ---------- the numbers on the screen ----------
   const seen = {}; const put = (k, v, f) => { if (seen[k] !== v) { seen[k] = v; f(v); } };
   function hud() {
-    const me = run.carts[0]; put('place', SIM.place(run), v => { $('place').replaceChildren(String(v), el('sup', lang === 'pt' ? 'o' : ['st', 'nd', 'rd', 'th'][v - 1])); }); put('time', secs(Math.max(0, me.done || run.t)), v => { $('time').textContent = v; }); put('speed', Math.round(me.v * 3.6) + ' km/h', v => { $('speed').textContent = v; });
+    const me = run.carts[0]; put('place', SIM.place(run), v => { $('place').replaceChildren(String(v), el('sup', lang === 'pt' ? 'o' : ['st', 'nd', 'rd', 'th', 'th'][v - 1])); }); put('time', secs(Math.max(0, me.done || run.t)), v => { $('time').textContent = v; }); put('speed', Math.round(me.v * 3.6) + ' km/h', v => { $('speed').textContent = v; });
     put('caps', me.caps, v => { $('caps').lastElementChild.textContent = v; }); put('strikes', me.strikes, v => [...$('strikes').children].forEach((e, i) => e.classList.toggle('on', i < v))); put('sole', Math.ceil(me.sole * 50) / 50, v => { $('soles').querySelector('.bar i').style.transform = `scaleX(${v})`; $('soles').classList.toggle('low', v < 0.25); });
     const h = me.state === 'help'; put('help', h ? Math.floor(me.help) : -1, v => { $('help').hidden = v < 0; if (v >= 0) $('help').querySelector('i').style.transform = `scaleX(${Math.min(1, me.help / C.HELP)})`; $('act').classList.toggle('pick', v >= 0); $('act').textContent = T(v >= 0 ? 'helpBtn' : 'brake'); });
     const c = $('strip'), r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, H = c.clientHeight; if (!w) return; if (c.width !== Math.round(w * r)) { c.width = Math.round(w * r); c.height = Math.round(H * r); } const g = c.getContext('2d'), X = z => 10 + SIM.clamp(z / run.track.length, 0, 1) * (w - 24), Y = z => 7 + SIM.clamp(z / run.track.length, 0, 1) * (H - 14);
     g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, H); g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = '#D2BBAC'; g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(1e6), Y(1e6)); g.stroke(); g.fillStyle = '#D93A20'; g.fillRect(w - 13, H - 19, 9, 7); g.fillStyle = '#2A1630'; g.fillRect(w - 14.5, H - 19, 2, 16);
-    for (const q of [...run.carts].reverse()) { g.fillStyle = q.i ? C.RIVALS[q.i - 1].paint : C.PAINT[store.paint]; g.strokeStyle = q.i ? '#FFF4DC' : '#2A1630'; g.lineWidth = 2; g.beginPath(); g.arc(X(q.z), Y(q.z), q.i ? 4 : 6, 0, 7); g.fill(); g.stroke(); }
+    for (const q of [...run.carts].reverse()) { g.fillStyle = C.PAINT[q.i ? C.KIDS[q.kid].paint : paint()]; g.strokeStyle = q.i ? '#FFF4DC' : '#2A1630'; g.lineWidth = 2; g.beginPath(); g.arc(X(q.z), Y(q.z), q.i ? 4 : 6, 0, 7); g.fill(); g.stroke(); }
   }
 
   // ---------- controls ----------

@@ -107,16 +107,33 @@
   const SIGNS = [['BARBEARIA', 'Mano Zé', '#1E6673'], ['MERCEARIA', 'Boa Hora', '#D93A20'], ['PADARIA', 'Sol da Rua', '#C9792F'], ['SALÃO', 'Tia Elisa', '#B83E6B'], ['TAKE AWAY', 'da Esquina', '#2F8757'], ['ALFAIATE', 'Bom Corte', '#5B2350'], ['OFICINA', 'Tudo Anda', '#2B4C8C']];
   function sign(g, n) { const s = SIGNS[n % SIGNS.length]; rr(g, -64, -78, 128, 78, 8, INK); rr(g, -61, -75, 122, 72, 6, s[2]); word(g, s[0], 0, -49, 20, '#FFF4DC', 110); g.font = '600 19px Barlow, sans-serif'; g.fillStyle = '#FFD98A'; g.fillText(s[1], 0, -23, 108); }
   function lamp(g) { line(g, [[0, 0], [0, -620]], 11, '#6B5A62'); line(g, [[0, -615], [70, -650]], 8, '#6B5A62'); rr(g, 60, -660, 50, 12, 6, '#FFF0C0'); }
+  function avenue(g) { line(g, [[0, 0], [0, -262]], 7, '#6B5A62'); rr(g, -88, -262, 176, 48, 6, '#FFF4DC'); rr(g, -84, -258, 168, 40, 4, '#1F4E9C'); word(g, 'AV. ALBERT LUTHULI', 0, -237, 15, '#FFF4DC', 154); }
   function banner(g, text) { for (const x of [-395, 395]) { line(g, [[x, 0], [x, -400]], 14, '#A9743F'); } g.save(); g.beginPath(); g.moveTo(-392, -392); g.quadraticCurveTo(0, -362, 392, -392); g.lineTo(392, -288); g.quadraticCurveTo(0, -250, -392, -288); g.closePath(); g.clip(); g.fillStyle = '#D93A20'; g.fillRect(-400, -400, 800, 160); for (let i = 0; i < 30; i++) { const x = -385 + i * 27, y = (x / 392) ** 2; oval(g, x, -366 - y * 24 + 4, 9, 9, '#F6C445'); oval(g, x, -366 - y * 24 + 4, 4, 4, '#5B2350'); oval(g, x, -266 - y * 28, 9, 9, '#F6C445'); oval(g, x, -266 - y * 28, 4, 4, '#5B2350'); } word(g, text, 0, -314, 58, '#FFF4DC', 640); g.restore(); }
 
-  const BOX = { person: [62, 215, 8], stall: [104, 242, 10], tree: [330, 660, 10], palm: [230, 760, 10], sign: [68, 82, 4], lamp: [120, 670, 10], banner: [405, 410, 8] };
+  const BOX = { person: [62, 215, 8], stall: [104, 242, 10], tree: [330, 660, 10], palm: [230, 760, 10], sign: [68, 82, 4], lamp: [120, 670, 10], banner: [405, 410, 8], avenue: [92, 268, 6] };
   const store = new Map();
   // get('person', 'mama', look, pose, back) gives { c, w, h, ox, oy } in centimetres
   function get(type, ...a) {
     const key = type + a.join('|'); let s = store.get(key); if (s) return s;
     const [hw, up, dn] = BOX[type], k = type === 'tree' || type === 'palm' || type === 'lamp' ? 0.8 : type === 'banner' ? 1 : K, c = document.createElement('canvas'); c.width = Math.ceil(hw * 2 * k); c.height = Math.ceil((up + dn) * k);
-    const g = c.getContext('2d'); g.scale(k, k); g.translate(hw, up); ({ person, stall, tree, palm, sign, lamp, banner })[type](g, ...a);
+    const g = c.getContext('2d'); g.scale(k, k); g.translate(hw, up); ({ person, stall, tree, palm, sign, lamp, banner, avenue })[type](g, ...a);
     s = { c, w: hw * 2, h: up + dn, ox: hw, oy: up }; store.set(key, s); return s;
+  }
+
+  // long locks from behind: a fan of thick strands that swing with the rider
+  function locks(g, who, sh, lean, under) {
+    const n = under ? 8 : 7, sw = -lean * 26; if (under) poly(g, [[-11, sh - 30], [11, sh - 30], [15 + sw * 0.5, sh], [-15 + sw * 0.5, sh]], '#17357E');
+    for (let i = 0; i < n; i++) { const p = i / (n - 1) * 2 - 1, wild = hash(i * 3.7 + (under ? 1 : 5)), x = p * (under ? 14 : 10), len = (under ? 15 : 2) - Math.abs(p) * 4 + wild * 8, end = [x * 1.45 + sw + (wild - 0.5) * 5, sh + len], pts = [[x * 0.6, sh - 32 + Math.abs(p) * 6], [x * 1.12, sh - 16], [x * 1.36 + sw * 0.5, sh + len * 0.3], end]; line(g, pts, 5, '#17357E'); line(g, pts, 3.6, i % 2 ? who.hl : who.hc); if (i % 3 === 1) oval(g, end[0], end[1] - 3, 2.6, 2.2, '#F6C445'); }
+  }
+  // the same rider's face, for choosing who goes down. Fits a 60 x 60 square.
+  function face(g, who) {
+    rr(g, 0, 0, 60, 60, 8, '#9CCBBF');
+    const S = who.skin; rr(g, 8, 50, 44, 20, 10, who.shirt); rr(g, 25, 42, 10, 13, 4, S);
+    if (who.hair === 'locks') for (let i = 0; i < 9; i++) { const p = i / 4 - 1; line(g, [[30 + p * 10, 14], [30 + p * 20, 24], [30 + p * 22, 48 - Math.abs(Math.abs(p) - 0.7) * 8]], 5.6, i % 2 ? who.hl : who.hc); }
+    oval(g, 14.5, 31, 3.4, 4.4, S); oval(g, 45.5, 31, 3.4, 4.4, S); oval(g, 30, 30, 15, 16.5, S);
+    const top = (c, h) => { g.beginPath(); g.ellipse(30, 25, 15.8, h, 0, Math.PI, TAU); g.quadraticCurveTo(30, 17, 14.2, 25); g.fillStyle = c; g.fill(); };
+    if (who.hair === 'high') rr(g, 15.5, 2, 29, 21, 8, who.hc); if (who.hair === 'cap') { top(who.hat, 15); rr(g, 12, 21, 36, 5.4, 2.7, who.hat); g.fillStyle = 'rgba(42,22,48,.25)'; g.fillRect(14, 24.6, 32, 1.8); } else { top(who.hc, 13.5); if (who.hair === 'short') for (let i = 0; i < 6; i++) oval(g, 17.5 + i * 5, 17 - Math.sin((i + 0.5) / 6 * Math.PI) * 6, 4, 4, who.hc); } if (who.hair === 'locks') for (let i = 0; i < 5; i++) line(g, [[20 + i * 5, 12.5], [18.5 + i * 5.8, 19]], 4, i % 2 ? who.hl : who.hc);
+    oval(g, 24, 31, 2.1, 2.7, INK); oval(g, 36, 31, 2.1, 2.7, INK); if (who.hl && who.hair !== 'locks') { line(g, [[21, 26.4], [26, 25.8]], 1.7, who.hl); line(g, [[34, 25.8], [39, 26.4]], 1.7, who.hl); } g.beginPath(); g.arc(30, 36, 5, 0.2, Math.PI - 0.2); g.closePath(); g.fillStyle = '#FFFDF6'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#4A1520'; g.stroke();
   }
 
   // ---------- a cart and its rider, from behind. Origin on the ground, in centimetres. ----------
@@ -139,12 +156,12 @@
       if (who.num) word(g, who.num, 0, sh + 24, 17, 'rgba(42,22,48,.75)', 26);
       rr(g, -4.5, sh - 9, 9, 12, 4, S); oval(g, -13, sh - 19, 3, 4, S); oval(g, 13, sh - 19, 3, 4, S); oval(g, 0, sh - 20, 13, 14, S);
       if (who.hair === 'cap') { g.beginPath(); g.ellipse(0, sh - 22, 13.8, 13, 0, Math.PI * 0.94, Math.PI * 2.06); g.closePath(); g.fillStyle = who.hat; g.fill(); oval(g, 0, sh - 35, 2.2, 2, '#FFF4DC'); rr(g, -8, sh - 23, 16, 4, 2, 'rgba(42,22,48,.4)'); }
-      else { oval(g, 0, sh - 22, 13.6, 13, '#1E1512'); if (who.hair === 'high') rr(g, -12, sh - 43, 24, 20, 8, '#1E1512'); if (who.hair === 'braids') for (const d of [-1, 1]) { line(g, [[d * 9, sh - 24], [d * 17, sh - 10], [d * 16, sh + 4]], 6, '#1E1512'); oval(g, d * 16, sh + 6, 3.6, 3.6, '#F6C445'); } }
+      else { const hc = who.hc, tall = who.hair === 'locks'; if (tall) locks(g, who, sh, lean, true); oval(g, 0, sh - 22, 13.6, 13, hc); if (who.hl && !tall) { g.save(); g.beginPath(); g.ellipse(0, sh - 22, 13.6, 13, 0, 0, TAU); g.clip(); g.fillStyle = who.hl; g.fillRect(5, sh - 40, 12, 34); g.restore(); } if (tall) locks(g, who, sh, lean, false); if (who.hair === 'high') rr(g, -12, sh - 43, 24, 20, 8, hc); if (who.hair === 'braids') for (const d of [-1, 1]) { line(g, [[d * 9, sh - 24], [d * 17, sh - 10], [d * 16, sh + 4]], 6, '#1E1512'); oval(g, d * 16, sh + 6, 3.6, 3.6, '#F6C445'); } }
       g.restore();
       if (!cheer) { const c = Math.cos(lean), s = Math.sin(lean), at = d => { const h = hand(d); return [h[0] * c - h[1] * s, -26 + h[0] * s + h[1] * c]; }; line(g, [f1, at(-1)], 2, '#F4EBDD'); line(g, [f2, at(1)], 2, '#F4EBDD'); }
     } else line(g, [f1, [0, -40], f2], 2, '#F4EBDD');
     // back board with the name
     rr(g, -29, -37, 58, 19, 3, paint); rr(g, -29, -37, 58, 4, 2, 'rgba(255,255,255,.28)'); for (const x of [-25.5, 25.5]) oval(g, x, -28, 1.5, 1.5, '#FFF4DC'); if (name) word(g, name, 0, -26.5, 11.5, '#FFF4DC', 46);
   }
-  window.SPRITES = { get, cart, hash, oval, rr, poly, line, pick, word, clear: () => store.clear() };
+  window.SPRITES = { get, cart, face, hash, oval, rr, poly, line, pick, word, clear: () => store.clear() };
 })();

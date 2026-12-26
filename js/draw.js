@@ -30,6 +30,13 @@
   const gy = z => T.y(z);
   function quad(xa, ya, za, xb, yb, zb, xc, yc, zc, xd, yd, zd, c) { g.beginPath(); g.moveTo(px(xa, za), py(ya, za)); g.lineTo(px(xb, zb), py(yb, zb)); g.lineTo(px(xc, zc), py(yc, zc)); g.lineTo(px(xd, zd), py(yd, zd)); g.closePath(); g.fillStyle = c; g.fill(); }
 
+  // a ragged shape lying on the ground
+  function patch(x, z, r, rz, n, c, up = 0, k = 1) { g.beginPath(); for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2, q = (0.74 + hash(n * 7 + i) * 0.4) * k, zz = Math.max(cz + NEAR, z + Math.sin(a) * rz * q), X = px(x + Math.cos(a) * r * q, zz), Y = py(gy(zz) + up, zz); i ? g.lineTo(X, Y) : g.moveTo(X, Y); } g.closePath(); g.fillStyle = c; g.fill(); }
+  function hole(x, z, r, n, d, up, road, wet) {
+    const rz = r * 1.25 + 0.12; patch(x, z, r + 0.13, rz + 0.13, n, fog(road ? '#9C8A8C' : '#A67A68', d), up); patch(x, z, r + 0.02, rz, n, fog('#41293A', d), up); patch(x + r * 0.07, z - rz * 0.2, r * 0.82, rz * 0.68, n + 2, fog(wet ? '#5F9AA3' : road ? '#6B5358' : '#9A5D45', d), up); if (wet && d < 40) patch(x - r * 0.15, z - rz * 0.1, r * 0.4, rz * 0.2, n + 4, '#B9DAD6', up);
+    if (d < 45) for (let i = 0; i < 5; i++) { const a = hash(n + i * 3) * 6.28, q = 1.15 + hash(n * 2 + i) * 0.5; patch(x + Math.cos(a) * r * q, z + Math.sin(a) * rz * q, 0.05 + hash(i + n) * 0.05, 0.06, n + i, fog(road ? '#5D4C56' : '#A98476', d), up + 0.02); }
+  }
+
   // ---------- the street's houses, invented, worked out once for each hill ----------
   const PAINT = ['#E9B08A', '#C9776A', '#F0CE8E', '#8FB8AE', '#D98E9A', '#E8DCC4', '#A9859F', '#7FA6B8', '#D9A05F'];
   function lots(side, n0, n1, seed) {
@@ -62,6 +69,8 @@
     for (const l of decor.L) { if (l.sign) put(l.z0 + 2, { k: 'sign', x: WALL + 0.72, n: l.i }); if (l.green) for (let a = 1; a < l.z1 - l.z0; a += 1.3) put(l.z0 + a, { k: 'bush', x: WALL - 0.15, y: 2.45, c: hash(l.i * 3) > 0.45 ? '#C2306B' : '#E07A2F', r: hash(a * 7 + l.i) }); if (l.green) put(l.z0 + 6, { k: 'palm', x: -7.5, l: l.i % 3 }); }
     for (const [o, r] of track.stalls.map(o => [o, 1.2])) decor.shade.push({ x: o.x + 0.25, z: o.z + 0.3, rx: r, rz: 0.75 });
     put(track.length, { k: 'banner', x: 0 });
+    for (let z = 13, i = 0; z < track.length; z += 150, i++) put(z, { k: 'avenue', x: 3.72 });
+    decor.road = []; for (let z = -14, i = 0; z < end; z += 3.4 + hash(seed + i * 2.3) * 6, i++) { const o = { x: ROAD0 + 1.9 + hash(seed + i * 6.1) * 5.7, z, r: 0.3 + hash(seed + i * 4.7) * 0.55, n: i, wet: hash(i * 11 + seed) < 0.25 }; decor.road.push(o); put(z, { k: 'pit', ...o }); }
     for (let i = 0; i < 16; i++) put(track.length + 3 + i * 1.3, { k: 'fan', x: (i % 2 ? 1 : -1) * (2.9 + hash(i) * 0.5), kind: ['student', 'woman', 'man', 'student', 'mama'][i % 5], l: Math.round(hash(i * 4) * 12) / 12 });
     for (let i = 0; i < 9; i++) put(6 + i * 2.2, { k: 'fan', x: (i % 2 ? 1 : -1) * 3.25, kind: ['student', 'student', 'man', 'woman'][i % 4], l: Math.round(hash(i * 6 + 2) * 12) / 12 });
   }
@@ -95,14 +104,16 @@
     const za = Math.max(k * SEG, cz + NEAR), zb = (k + 1) * SEG, e = 0.05; if (zb <= za) return;
     const A = gy(za), B = gy(zb), strip = (xa, xb, c, up = 0) => quad(xa, A + up, za, xb, A + up, za, xb, B + up, zb + e, xa, B + up, zb + e, fog(c, d));
     strip(ROAD0, ROAD1, '#77666F', -0.16); strip(ROAD1, FAR1, look.slab[0]);
-    if (k % 4 < 2) strip(7.95, 8.1, '#F4E3BE', -0.16);
+    { const q = hash(k * 2.7 + 40), x = ROAD0 + 0.6 + hash(k * 4.1) * 5.6; if (q < 0.34) strip(x, x + 0.9 + q * 4, q < 0.17 ? '#66555F' : '#87767C', -0.155); }   // old tar, patched and patched again
+    if (k % 4 < 2 && hash(k * 5.3) > 0.3) strip(7.95, 8.1, '#DCCBAE', -0.15);
     strip(WALL, KERB, look.slab[(k & 1)]);
+    if (hash(k * 9.1) > 0.4) strip(WALL, WALL + 0.25 + hash(k * 2.9) * 0.5, '#B9917C'); if (hash(k * 7.3) > 0.6) strip(KERB - 0.2 - hash(k * 1.3) * 0.6, KERB, '#BF9680');   // red sand gathers along the edges
     if (d < 60) {                                                   // joints, cracks, patches of red sand
       const jw = Math.max(0.03, d * 0.0016); quad(WALL, A, za, KERB, A, za, KERB, gy(za + jw), za + jw, WALL, gy(za + jw), za + jw, fog('#A98C86', d));
       for (const x of [-1.3, 1.3]) strip(x - 0.018, x + 0.018, '#B39690');
-      const r = hash(k * 1.9 + T.level); if (r > 0.8) { const x = -3 + hash(k) * 5; strip(x, x + 0.8, r > 0.92 ? '#CE8C62' : '#C4ADA0'); } else if (r < 0.14 && za < zb - 1.5) { const x = -2.6 + hash(k * 3) * 5; g.beginPath(); g.moveTo(px(x, za + 0.1), py(A, za)); g.lineTo(px(x + 0.3, za + 0.7), py(gy(za + 0.7), za + 0.7)); g.lineTo(px(x + 0.1, za + 1.2), py(gy(za + 1.2), za + 1.2)); g.lineTo(px(x + 0.5, zb), py(B, zb)); g.lineWidth = Math.max(0.6, f / d * 0.025); g.strokeStyle = 'rgba(90,50,80,.4)'; g.stroke(); }
+      const r = hash(k * 1.9 + T.level); if (hash(k * 6.7) > 0.55) { const c = Math.floor(hash(k * 3.1) * 3); strip([WALL, -1.3, 1.3][c], [-1.3, 1.3, KERB][c], ['#BBA193', '#C9B09E', '#B0937F'][((k % 3) + 3) % 3]); } if (r > 0.5 && zb - za > 1.9) { const x = -3 + hash(k) * 5.6, m = (za + zb) / 2; patch(x, m, 0.5 + hash(k * 4) * 0.7, 0.75, k, fog(r > 0.8 ? '#CE8C62' : '#B99C8C', d), 0.004); if (r > 0.9) for (let i = 0; i < 3; i++) patch(x + (i - 1) * 0.35, m + (hash(i + k) - 0.5), 0.1, 0.12, i + k, fog('#7E8F4E', d), 0.02); } if (r < 0.5 && za < zb - 1.5) { const x = -2.6 + hash(k * 3) * 5; g.beginPath(); g.moveTo(px(x, za + 0.1), py(A, za)); g.lineTo(px(x + 0.3, za + 0.7), py(gy(za + 0.7), za + 0.7)); g.lineTo(px(x + 0.1, za + 1.2), py(gy(za + 1.2), za + 1.2)); g.lineTo(px(x + 0.5, zb), py(B, zb)); g.lineWidth = Math.max(0.6, f / d * 0.025); g.strokeStyle = 'rgba(90,50,80,.4)'; g.stroke(); }
     }
-    strip(KERB, ROAD0, k % 4 < 2 ? '#F6E7CB' : '#EAD6B8', 0.02);
+    if (hash(k * 8.3) > 0.16) strip(KERB, ROAD0, ['#E9D6B8', '#D8C2A6', '#E2CCAE', '#CDB59C'][Math.floor(hash(k * 2.2) * 4)], 0.02); else strip(KERB, ROAD0, '#B08872', -0.06);
     // shade of trees and stalls, cut to this piece
     for (const o of decor.shade) { if (o.z + o.rz < za || o.z - o.rz > zb) continue; const m = 2, c = look.shade; for (let q = 0; q < m; q++) { const z1 = Math.max(o.z - o.rz, za + (zb - za) * q / m), z2 = Math.min(o.z + o.rz, za + (zb - za) * (q + 1) / m); if (z2 <= z1) continue; const w = z => o.rx * Math.sqrt(Math.max(0, 1 - ((z - o.z) / o.rz) ** 2)), l = x => Math.max(WALL, x), n = x => Math.min(KERB, x); quad(l(o.x - w(z1)), gy(z1), z1, n(o.x + w(z1)), gy(z1), z1, n(o.x + w(z2)), gy(z2), z2, l(o.x - w(z2)), gy(z2), z2, c); } }
     side(decor.R, 1, FAR1, za, zb, d); side(decor.L, -1, WALL, za, zb, d);
@@ -112,7 +123,7 @@
   function stand(s, x, y, z, flip = 1, sc = 1) { const k = f / (z - cz) / 100 * sc, X = px(x, z), Y = py(gy(z) + y, z); if (X + s.w * k < 0 || X - s.w * k > W) return; if (flip < 0) { g.save(); g.translate(X, 0); g.scale(-1, 1); g.drawImage(s.c, -s.ox * k, Y - s.oy * k, s.w * k, s.h * k); g.restore(); } else g.drawImage(s.c, X - s.ox * k, Y - s.oy * k, s.w * k, s.h * k); }
   function flat(x, z, rx, rz, c) { const Y = py(gy(z), z), top = py(gy(z + rz), z + rz), k = f / (z - cz); g.beginPath(); g.ellipse(px(x, z), Y, rx * k, Math.max(1, Math.abs(Y - top)), 0, 0, 7); g.fillStyle = c; g.fill(); }
   function car(o, z, face) {
-    const chapa = o.type === 'chapa', L = chapa ? 4.7 : 4, w = chapa ? 0.92 : 0.84, h = chapa ? 2.05 : 1.42, bz = z - cz < NEAR + 0.3 ? cz + NEAR + 0.3 : z, ez = z + L; if (ez - bz < 0.4) return; const d = bz - cz, y = zz => gy(zz) - 0.16, sx = o.x > cx ? o.x - w : o.x + w, col = fog(o.c, d), glass = fog('#3F3450', d);
+    const chapa = o.type === 'chapa', L = chapa ? 4.7 : 4, w = chapa ? 0.92 : 0.84, h = chapa ? 2.05 : 1.42, bz = z - cz < NEAR + 0.3 ? cz + NEAR + 0.3 : z, ez = z + L; if (ez - bz < 0.4) return; const d = bz - cz, y = zz => gy(zz) - 0.16 + (o.dip || 0), sx = o.x > cx ? o.x - w : o.x + w, col = fog(o.c, d), glass = fog('#3F3450', d);
     quad(o.x - w - 0.1, y(bz), bz, o.x + w + 0.5, y(bz), bz, o.x + w + 0.5, y(ez), ez, o.x - w - 0.1, y(ez), ez, look.shade);
     const Z = a => Math.max(bz, face > 0 ? z + a : ez - a), S = (a, ya, b, yb, c2, yc, e, ye, c) => { const [za, zb2, zc, zd] = [Z(a), Z(b), Z(c2), Z(e)]; quad(sx, y(za) + ya, za, sx, y(zb2) + yb, zb2, sx, y(zc) + yc, zc, sx, y(zd) + ye, zd, c); };
     // the side of the car that you see
@@ -133,13 +144,14 @@
     else if (o.k === 'bush') { const k = f / d, X = px(o.x, o.z), Y = py(gy(o.z) + o.y, o.z); for (let i = 0; i < 4; i++) oval(g, X + (hash(i + o.r) - 0.4) * k * 0.9, Y + (hash(i * 3 + o.r) - 0.35) * k * 0.8, k * 0.42, k * 0.34, fog(i % 2 ? o.c : '#5E7B45', d)); }
     else if (o.k === 'car') car(o, o.z, o.face || 1);
     else if (o.k === 'fan') { const near = s.carts.some(c => Math.abs(c.z - o.z) < 22), up = near && Math.sin(t * 9 + o.l * 40) > 0; stand(get('person', o.kind === 'mama' ? 'woman' : o.kind, o.l, near ? (up ? 'jump' : 'wave') : 'walk0', false), o.x, up ? 0.12 : 0, o.z, 1, 1.05); }
+    else if (o.k === 'pit') hole(o.x, o.z, o.r, o.n, d, -0.15, true, o.wet); else if (o.k === 'avenue') stand(get('avenue'), o.x, 0, o.z);
     else if (o.k === 'banner') stand(get('banner', 'CHEGADA'), 0, 0, o.z);
     else if (o.k === 'stall') { flat(o.o.x, o.z, 1.05, 0.35, look.shade); stand(get('stall', o.o.kind, Math.round(o.o.look * 10) / 10, !!o.o.down), o.o.x, 0, o.z, 1, 1.02); }
     else if (o.k === 'person') { const p = o.p, l = Math.round(p.look * 14) / 14, pose = p.state === 'jump' ? 'jump' : p.state === 'walk' ? (Math.sin(p.t * 7) > 0 ? 'walk0' : 'walk1') : p.t % 0.5 < 0.25 && p.state === 'look' ? 'wave' : 'stand'; flat(p.x, p.z, 0.34, 0.16, look.shade); stand(get('person', p.kind, l, pose, p.state === 'walk' && p.dir > 0), p.x, p.y, p.z, 1, 1.05); }
     else if (o.k === 'cap') { const k = f / d, X = px(o.o.x, o.z), Y = py(gy(o.z) + o.o.y + Math.sin(t * 4 + o.z) * 0.05, o.z), q = Math.abs(Math.cos(t * 3 + o.z)); oval(g, px(o.o.x, o.z), py(gy(o.z), o.z), 0.13 * k, 0.05 * k, look.shade); oval(g, X, Y, 0.17 * k * (0.35 + q * 0.65), 0.17 * k, '#B07A12'); oval(g, X, Y, 0.145 * k * (0.35 + q * 0.65), 0.145 * k, '#FFCF4A'); oval(g, X, Y, 0.075 * k * (0.35 + q * 0.65), 0.075 * k, '#D93A20'); }
     else if (o.k === 'ground') {
       const e = o.o, z = o.z, k = f / d;
-      if (e.kind === 'hole') { flat(e.x, z, 0.56, 0.42, '#A98C86'); flat(e.x, z, 0.47, 0.33, '#4B3140'); flat(e.x + 0.06, z - 0.06, 0.34, 0.2, '#8E5A4A'); }
+      if (e.kind === 'hole') hole(e.x, z, e.r, e.look, d, 0.005, false, e.wet);
       else if (e.kind === 'puddle') { flat(e.x, z, 1.05, 0.75, '#B89C90'); flat(e.x, z, 0.98, 0.68, '#6FA9B0'); flat(e.x - 0.2, z + 0.15, 0.45, 0.2, '#BFE0DA'); }
       else { const a = z - 0.9, b = z + 0.7; if (a - cz < NEAR) return; const w = 0.72; quad(e.x - w, gy(a), a, e.x + w, gy(a), a, e.x + w, gy(b), b, e.x - w, gy(b), b, look.shade); quad(e.x - w, gy(b) , b, e.x - w, gy(b) + 0.42, b, e.x - w, gy(a), a, e.x - w, gy(a), a, '#7F5430'); quad(e.x - w, gy(a) + 0.02, a, e.x + w, gy(a) + 0.02, a, e.x + w, gy(b) + 0.45, b, e.x - w, gy(b) + 0.45, b, '#D3A066'); for (let i = 1; i < 4; i++) { const x = e.x - w + i * w / 2; quad(x - 0.015, gy(a) + 0.03, a, x + 0.015, gy(a) + 0.03, a, x + 0.015, gy(b) + 0.46, b, x - 0.015, gy(b) + 0.46, b, '#8A5B36'); } for (const q of [0.3, 0.6]) { const m = a + (b - a) * q, u = 0.45 * q; quad(e.x - 0.3, gy(m) + u, m, e.x, gy(m + 0.35) + u + 0.1, m + 0.35, e.x + 0.3, gy(m) + u, m, e.x, gy(m + 0.15) + u + 0.04, m + 0.15, '#D93A20'); } }
     }
@@ -147,7 +159,7 @@
     else if (o.k === 'cart') rider(o.c, s, t, o.style);
   }
   function rider(c, s, t, st) {
-    const d = c.z - cz, k = f / d / 100 * 1.16, who = c.i ? C.RIVALS[c.i - 1] : C.PLAYER; if (d < 1) return;
+    const d = c.z - cz, k = f / d / 100 * 1.16, who = C.KIDS[c.kid]; if (d < 1) return;
     flat(c.x + 0.08, c.z + 0.2, 0.62 - Math.min(0.2, c.y * 0.15), 0.42, look.shade);
     g.save(); g.translate(px(c.x, c.z), py(gy(c.z) + c.y, c.z)); g.scale(k, k); if (c.wob > 0) g.rotate(Math.sin(t * 40) * 0.07 * c.wob); if (c.y > 0.05) g.rotate(c.vx * 0.02);
     if (c.state === 'ride' && c.y < 0.02) g.translate(0, -Math.abs(Math.sin(c.z * Math.PI / 1.3)) * Math.min(2.2, c.v * 0.14));
@@ -210,15 +222,15 @@
     // sort what moves into the pieces of the street
     const now = new Map(), put = o2 => { const k = BIN(o2.z); if (!now.has(k)) now.set(k, []); now.get(k).push(o2); }, vis = z => z > cz + NEAR && z < cz + FAR * SEG;
     for (const x of T.stalls) if (vis(x.z)) put({ k: 'stall', z: x.z, o: x }); for (const x of T.people) if (vis(x.z)) put({ k: 'person', z: x.z, p: x }); for (const x of T.caps) if (!x.got && vis(x.z) && x.z < cz + 60) put({ k: 'cap', z: x.z, o: x }); for (const x of T.ground) if (vis(x.z)) put({ k: 'ground', z: x.z, o: x });
-    for (const c of s.carts) if (vis(c.z)) put({ k: 'cart', z: c.z, c, style: c.i ? { paint: C.RIVALS[c.i - 1].paint, name: C.RIVALS[c.i - 1].name.toUpperCase(), spin: c.z } : { ...(o.style || {}), gear: c.gear } });
-    for (const [v, x, face, gap, k] of [[7.5, 7.05, 1, 47, 0], [-9, 10.1, -1, 38, 9]]) { const n0 = Math.floor((cz - v * t) / gap) - 1; for (let n = n0; n < n0 + 6; n++) { const r = hash(n * 3.3 + k), z = n * gap + v * t + r * 18; if (z > cz - 3.4 && z < cz + 125) put({ k: 'car', z: Math.max(z, cz + NEAR + 0.27), real: z, x, face, type: r < 0.42 ? 'chapa' : 'car', c: r < 0.42 ? '#F7EEDD' : pick(['#D8D2CC', '#B0413A', '#5C7E94', '#E0B24C'], hash(n + k)) }); } }
+    for (const c of s.carts) if (vis(c.z)) put({ k: 'cart', z: c.z, c, style: c.i ? { paint: C.PAINT[C.KIDS[c.kid].paint], name: C.KIDS[c.kid].name.toUpperCase() } : { ...(o.style || {}), gear: c.gear } });
+    for (const [v, x, face, gap, k] of [[7.5, 7.05, 1, 47, 0], [-9, 10.1, -1, 38, 9]]) { const n0 = Math.floor((cz - v * t) / gap) - 1; for (let n = n0; n < n0 + 6; n++) { const r = hash(n * 3.3 + k), z = n * gap + v * t + r * 18; let dodge = 0, dip = 0; for (const h of decor.road) { const e = h.z - z - 1.4; if (Math.abs(e) > 11 || Math.abs(h.x - x) > 1.5) continue; dodge += (h.x >= x ? -1 : 1) * 0.55 * Math.exp(-e * e / 22); if (Math.abs(e) < 1.6) dip += Math.sin(e * 4) * 0.035; } if (z > cz - 3.4 && z < cz + 125) put({ k: 'car', dip, z: Math.max(z, cz + NEAR + 0.27), real: z, x: x + Math.max(-0.8, Math.min(0.8, dodge)), face, type: r < 0.42 ? 'chapa' : 'car', c: r < 0.42 ? '#F7EEDD' : pick(['#D8D2CC', '#B0413A', '#5C7E94', '#E0B24C'], hash(n + k)) }); } }
     for (const b of bits) { b.t += dt; b.vy -= b.grav * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.y < b.r && b.grav) { b.y = b.r; b.vy *= -0.42; b.vx *= 0.7; b.vz = b.roll ? Math.max(b.vz * 0.9, 1.6) : b.vz * 0.6; } if (vis(b.z)) put({ k: 'bit', z: b.z, o: b }); }
     bits = bits.filter(b => b.t < b.life && b.z > cz);
 
     const k0 = BIN(cz + NEAR);
     for (let k = k0 + FAR; k >= k0; k--) {
       piece(k, Math.max(0.1, k * SEG - cz)); const list = [...(decor.by.get(k) || []), ...(now.get(k) || [])]; if (!list.length) continue;
-      const rank = q => q.k === 'ground' ? 1000 : 0; list.sort((a, b) => b.z + rank(b) - a.z - rank(a)); for (const q of list) if (q.real !== undefined) car(q, q.real, q.face); else thing(q, s, t);
+      const rank = q => q.k === 'ground' || q.k === 'pit' ? 1000 : 0; list.sort((a, b) => b.z + rank(b) - a.z - rank(a)); for (const q of list) if (q.real !== undefined) car(q, q.real, q.face); else thing(q, s, t);
     }
     if (look.tint) { g.fillStyle = look.tint; g.fillRect(0, 0, W, H); }
     if (zoom > 0.72 && me.state === 'ride' && !o.calm) { g.strokeStyle = `rgba(255,248,228,${(zoom - 0.72) * 1.3})`; g.lineWidth = 2.5; g.beginPath(); for (let i = 0; i < 16; i++) { const a = hash(i + Math.floor(t * 20) * 7) * 6.28, r1 = Math.max(W, H) * (0.42 + hash(i * 3 + Math.floor(t * 20)) * 0.12); const X = W / 2, Y = H * 0.5; g.moveTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); g.lineTo(X + Math.cos(a) * r1 * 1.25, Y + Math.sin(a) * r1 * 1.25); } g.stroke(); }
@@ -227,7 +239,7 @@
   // the cart on the workshop table
   function portraitOfCart(c, style, t) {
     const w = c.clientWidth, h = c.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (!w) return; c.width = w * r; c.height = h * r; const q = c.getContext('2d'); q.setTransform(r, 0, 0, r, 0, 0); q.fillStyle = '#1E6673'; q.fillRect(0, 0, w, h); q.fillStyle = '#2F7F88'; for (let i = 0; i < 9; i++) q.fillRect(i * w / 9, 0, 1.5, h * 0.66); q.fillStyle = '#D9C4B4'; q.fillRect(0, h * 0.66, w, h); q.fillStyle = '#B39690'; q.fillRect(0, h * 0.66, w, 3);
-    const k = Math.min(w / 118, h / 88); q.translate(w / 2, h * 0.9); q.scale(k, k); oval(q, 4, 1, 58, 7, 'rgba(76,40,96,.3)'); cart(q, C.PLAYER, { ...style, noRider: 1, steer: Math.sin(t * 1.3) * 0.5 });
+    const k = Math.min(w / 118, h / 88); q.translate(w / 2, h * 0.9); q.scale(k, k); oval(q, 4, 1, 58, 7, 'rgba(76,40,96,.3)'); cart(q, C.KIDS[0], { ...style, noRider: 1, steer: Math.sin(t * 1.3) * 0.5 });
   }
   window.DRAW = { resize, frame, spray, shout, portraitOfCart, clear: () => { bits = []; talk = []; } };
 })();

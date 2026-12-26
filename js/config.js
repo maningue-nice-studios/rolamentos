@@ -20,6 +20,9 @@
     // ---- People: they hear you from HEAR * speed^2 metres away ----
     HEAR: 0.115, REACT: [0.12, 0.42], JUMP: 4.6,
 
+    // ---- Potholes, for every cart: speed kept after a small one and a big one, and the kick sideways ----
+    HOLE: [0.84, 0.52], KICK: 1.7,
+
     // ---- Stalls ----
     STRIKES: 3,                          // the third time, the mama keeps the cart
     HELP: 10, HELP_ALONE: 2.0,           // things to pick up; how many a second without tapping
@@ -27,22 +30,23 @@
 
     // ---- The three descents ----
     LEVELS: [
-      { id: 'morning', length: 700, gap: 18.5, seed: 11, crowd: 0.8, phones: 0.07, narrow: 0, rivals: [0.86, 0.90, 0.93] },
-      { id: 'noon', length: 860, gap: 14.5, seed: 27, crowd: 1.15, phones: 0.13, narrow: 0.16, rivals: [0.93, 0.965, 0.99] },
-      { id: 'late', length: 1020, gap: 13, seed: 63, crowd: 1.45, phones: 0.17, narrow: 0.26, rivals: [0.98, 1.02, 1.05] }
+      { id: 'morning', length: 700, gap: 18.5, seed: 14, crowd: 0.8, phones: 0.07, narrow: 0, holes: 3, rivals: [0.86, 0.88, 0.90, 0.93] },
+      { id: 'noon', length: 860, gap: 14.5, seed: 27, crowd: 1.15, phones: 0.13, narrow: 0.16, holes: 3.6, rivals: [0.92, 0.94, 0.965, 0.99] },
+      { id: 'late', length: 1020, gap: 13, seed: 63, crowd: 1.45, phones: 0.17, narrow: 0.26, holes: 4.2, rivals: [0.96, 0.98, 1.01, 1.03] }
     ],
-    PRIZE: [30, 20, 12, 6],              // bottle caps for 1st, 2nd, 3rd, 4th
+    PRIZE: [30, 20, 14, 9, 5],           // bottle caps for 1st to 5th
 
     // ---- The workshop: prices in bottle caps ----
     PLANK: [0, 40, 90], BEARING: [0, 45, 100], SOLES: [0, 30, 70],
     PAINT: ['#D93A20', '#1E6673', '#F0B02E', '#5B2350', '#2F8757', '#E46A92'],
 
-    // ---- Who is racing: all invented ----
-    PLAYER: { skin: '#7A4A2E', shirt: '#F6C445', shorts: '#23456B', hair: 'short' },
-    RIVALS: [
-      { name: 'Kito', skin: '#5F3A25', shirt: '#2F8FA3', shorts: '#4A3B35', hair: 'cap', hat: '#D93A20', paint: '#2F8757' },
-      { name: 'Nádia', skin: '#8A5636', shirt: '#E46A92', shorts: '#5B2350', hair: 'braids', paint: '#5B2350' },
-      { name: 'Beto', skin: '#6B4129', shirt: '#F4EBDD', shorts: '#8C2F39', hair: 'high', paint: '#C98A3A' }
+    // ---- Who is racing: Natu's names; the looks not described by Natu are placeholders ----
+    KIDS: [
+      { name: 'Tula Tula', skin: '#6B4129', shirt: '#F6C445', shorts: '#5B2350', hair: 'locks', hc: '#2563D9', hl: '#6BA0FF', paint: 5 },
+      { name: 'Muna', skin: '#7A4A2E', shirt: '#2F8FA3', shorts: '#23456B', hair: 'short', hc: '#1E1512', paint: 4 },
+      { name: 'Tchova', skin: '#F3D0B5', shirt: '#D93A20', shorts: '#23456B', hair: 'short', hc: '#FBF7EE', hl: '#DDD2C2', paint: 1 },
+      { name: 'Azri', skin: '#5F3A25', shirt: '#F4EBDD', shorts: '#8C2F39', hair: 'high', hc: '#1E1512', paint: 2 },
+      { name: 'Bubo', skin: '#8A5636', shirt: '#6D9A3B', shorts: '#4A3B35', hair: 'cap', hat: '#F2762E', hc: '#1E1512', paint: 3 }
     ]
   };
   root.CONFIG = CONFIG;

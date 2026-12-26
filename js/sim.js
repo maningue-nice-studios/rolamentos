@@ -27,11 +27,20 @@
     const stalls = [], people = [], ground = [], caps = []; let id = 0, last = 0, ramp = 120 + r() * 40, kind = 0;
     const stall = (x, z) => stalls.push({ id: id++, x, z, hw: 0.8, kind: KINDS[(kind += 1 + Math.floor(r() * 3)) % KINDS.length], down: 0, look: r() });
     const walker = (x, z, phones) => { const t = r(); people.push({ id: id++, x, z, home: x, dir: r() < 0.5 ? 1 : -1, pace: 0.6 + r() * 0.7, kind: phones ? 'phones' : t < 0.3 ? 'mama' : t < 0.62 ? 'student' : t < 0.82 ? 'man' : 'woman', look: r(), wait: C.REACT[0] + r() * (C.REACT[1] - C.REACT[0]), state: 'walk', t: r() * 6, y: 0 }); };
+    // potholes, big and small, but never across the whole pavement, on a line of bottle caps or right at a ramp
+    const later = [], holes = (...a) => later.push(a), dig = (from, to, count) => {
+      for (let i = 0; i < count; i++) {
+        const o = { kind: 'hole', x: (r() - 0.5) * 6, z: from + r() * (to - from), r: 0.28 + r() * r() * 0.5, look: Math.floor(r() * 12), wet: r() < 0.22 }, room = [];
+        if (caps.some(c => Math.abs(c.z - o.z) < 1.2 && Math.abs(c.x - o.x) < o.r + 0.75) || ground.some(q => q.kind !== 'hole' && Math.abs(q.z - o.z) < 9 && Math.abs(q.x - o.x) < 1.8) || ground.some(q => Math.hypot(q.x - o.x, (q.z - o.z) / 1.6) < q.r + o.r + 0.15)) continue;
+        for (const q of [o, ...ground.filter(q => q.kind === 'hole' && Math.abs(q.z - o.z) < 2.6)]) room.push([q.x - q.r - 0.2, q.x + q.r + 0.2]); for (const q of stalls) if (Math.abs(q.z - o.z) < 2.6) room.push([q.x - q.hw, q.x + q.hw]);
+        room.sort((a, b) => a[0] - b[0]); let at = -C.HALF, best = 0; for (const [a, b] of [...room, [C.HALF, C.HALF]]) { best = Math.max(best, a - at); at = Math.max(at, b); } if (best >= 1.35) ground.push(o);
+      }
+    };
     const row = (x, z, n = 5, y = 0.35) => { for (let i = 0; i < n; i++) caps.push({ x, z: z + i * 1.5, y }); };
-    for (let z = 46; z < L.length - 22; z += L.gap * (0.88 + r() * 0.3)) {
+    holes(24, 42, Math.ceil(L.holes)); for (let z = 46; z < L.length - 22; z += L.gap * (0.88 + r() * 0.3)) {
       if (z > ramp) {                                              // a plank on a step: fly, with nothing to land on
         const x = (r() - 0.5) * 3; ground.push({ kind: 'ramp', x, z, r: 0.75 }); for (let i = 0; i < 5; i++) caps.push({ x, z: z + 3 + i * 1.7, y: 0.9 + Math.sin((i + 1) / 6 * Math.PI) * 0.75 });
-        walker(x > 0 ? -2.9 : 2.9, z + 3, false); z += 7; ramp = z + 110 + r() * 60; continue;
+        walker(x > 0 ? -2.9 : 2.9, z + 3, false); holes(z - 5, z + 8, 2); z += 7; ramp = z + 110 + r() * 60; continue;
       }
       const t = r(); let gap;
       if (t < L.narrow) { const m = r() < 0.5 ? 1 : -1; stall(-2.7 * m, z); stall(1.15 * m, z + r()); gap = -0.75 * m; }
@@ -43,18 +52,19 @@
       if (r() < L.phones) walker(clamp(gap + (r() - 0.5) * 1.6, -2.8, 2.8), z + L.gap * 0.55, true);
       const u = r();
       if (u < 0.5) row(gap, z - 3);
-      else if (u < 0.66) ground.push({ kind: 'hole', x: clamp(gap + (r() < 0.5 ? -1 : 1) * 0.9, -2.8, 2.8), z: z + L.gap * 0.45, r: 0.5 });
-      else if (u < 0.8) ground.push({ kind: 'puddle', x: gap, z: z + L.gap * 0.45, r: 0.95 });
+      else if (u < 0.62) ground.push({ kind: 'puddle', x: gap, z: z + L.gap * 0.45, r: 0.95 });
+      holes(z + 2.5, z + L.gap - 1, Math.floor(L.holes + r()));
     }
+    for (const a of later) dig(...a);                              // last, once every stall and ramp has its place
     return { stalls, people, ground, caps };
   }
 
   // ---------- one run ----------
   const plain = { plank: 0, bearing: 0, soles: 0 };
   function cart(i, x, gear, power = 1) { return { i, x, z: 0, y: 0, v: 0, vx: 0, vy: 0, yaw: 0, sole: 1, strikes: 0, caps: 0, close: 0, state: 'wait', help: 0, safe: 0, slip: 0, wob: 0, gear, power, in: { steer: 0, brake: false, tap: 0 }, done: 0, think: 0, aim: x, spent: 0 }; }
-  function newRun(level, gear = plain) {
+  function newRun(level, gear = plain, rider = 0) {
     const L = C.LEVELS[level];
-    return { level, track: makeTrack(level), t: -3, events: [], over: null, carts: [cart(0, -0.9, { ...plain, ...gear }), ...L.rivals.map((p, i) => cart(i + 1, [-2.6, 0.8, 2.5][i], plain, p))], order: [] };
+    return { level, track: makeTrack(level), t: -3, events: [], over: null, carts: [{ ...cart(0, 0, { ...plain, ...gear }), kid: rider }, ...L.rivals.map((p, i) => ({ ...cart(i + 1, [-2.8, -1.4, 1.4, 2.8][i], plain, p), kid: (rider + 1 + i) % C.KIDS.length }))], order: [] };
   }
   const say = (s, k, o) => s.events.push({ k, ...o });
 
@@ -92,7 +102,7 @@
       c.v = Math.max(finished ? 0 : 1.2, c.v);
     }
     // the rope
-    const want = finished ? clamp((c.i - 1.5) * 1.5 - c.x, -1, 1) * 0.4 : clamp(c.in.steer, -1, 1);
+    const want = finished ? clamp((c.i - 2) * 1.35 - c.x, -1, 1) * 0.4 : clamp(c.in.steer, -1, 1);
     c.yaw += (want - c.yaw) * Math.min(1, dt * C.TURN * (1 + g.plank * 0.14));
     const side = c.yaw * (C.SIDE + c.v * C.SIDE_FAST) * Math.min(1, c.v / 2.5), grip = air ? 0.4 : c.slip > 0 ? 1.1 : C.GRIP * (1 + g.plank * 0.24) * (c.braking ? 1.25 : 1);
     c.skid = air ? 0 : Math.abs(side - c.vx);
@@ -107,7 +117,7 @@
     for (const o of T.ground) {
       if (o.z < z0 - 0.4 || o.z > c.z + 0.4 || c.y > 0.05 || Math.abs(o.x - c.x) > o.r + 0.25) continue;
       if (o.kind === 'ramp') { if (c.vy <= 0 && c.v > 4) { c.vy = 2.3 + c.v * 0.14; c.y = 0.3; say(s, 'fly', { c }); } }
-      else if (c.wob <= 0 && o.kind === 'hole') { c.v *= 0.62; c.wob = 0.7; say(s, 'hole', { c }); }
+      else if (c.wob <= 0 && o.kind === 'hole' && Math.abs(o.x - c.x) < o.r + 0.2) { const big = clamp((o.r - 0.26) / 0.34, 0, 1); c.v *= C.HOLE[0] + (C.HOLE[1] - C.HOLE[0]) * big; c.vx += (c.x >= o.x ? 1 : -1) * C.KICK * (0.4 + big * 0.6); c.wob = 0.45 + big * 0.3; say(s, 'hole', { c, o, big }); }
       else if (o.kind === 'puddle' && c.slip <= 0) { c.slip = 0.75; say(s, 'splash', { c, x: o.x, z: o.z }); }
     }
     if (!c.i) for (const o of T.caps) if (!o.got && Math.abs(o.z - c.z) < 0.75 && Math.abs(o.x - c.x) < 0.75 && Math.abs(o.y - c.y - 0.3) < 0.8) { o.got = true; c.caps++; say(s, 'cap', { o }); }
@@ -164,7 +174,7 @@
       const T = s.track, see = 5 + c.v * (0.9 + skill), edge = C.HALF - C.WIDE - 0.1; let best = 1e9;
       const things = [];
       for (const o of T.stalls) if (!o.down && o.z > c.z - 0.6 && o.z < c.z + see) things.push([o.x, o.z - c.z, o.hw + C.WIDE + 0.16, 90]);
-      for (const o of T.ground) if (o.kind !== 'ramp' && o.z > c.z && o.z < c.z + see) things.push([o.x, o.z - c.z, o.r + 0.4, o.kind === 'hole' ? 22 : 8]);
+      for (const o of T.ground) if (o.kind !== 'ramp' && o.z > c.z && o.z < c.z + see) things.push([o.x, o.z - c.z, o.r + 0.38, o.kind === 'hole' ? 10 + o.r * 26 : 8]);
       for (const p of T.people) if (p.z > c.z && p.z < c.z + see * 0.7) things.push([p.state === 'jump' ? p.to : p.x, p.z - c.z, 0.85, p.kind === 'phones' ? 40 : 14]);
       if (c.i) for (const o of s.carts) if (o !== c && o.z > c.z && o.z < c.z + 5) things.push([o.x, o.z - c.z, 1, 10]);
       c.danger = false;
