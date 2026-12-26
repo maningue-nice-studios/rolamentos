@@ -38,8 +38,7 @@ node tests/players.js      # pretend players, from no steering to good, on all t
 ## Guessed, for the team to check
 
 - Avenida Albert Luthuli is a real avenue in Alto Maé, but the houses, the slope and the view of the bay and the Katembe bridge are made up. No photos of it were used.
-- Natu gave the five names, Tula Tula's blue locks, Muna's build and small bald patch, and Tchova's light skin and cap, and Bubo without hair. Everything else about how the kids look is a placeholder (`KIDS` in `js/config.js`).
-- The shop signs carry well-known names as a tribute: Casa Elefante, Minerva Central, Café Continental, Cine-Teatro Scala, Casa Fabião, Nautilus, Piri Piri, Costa do Sol and Cine África. They are written in the game's own lettering, with no logos. The real places stand or stood elsewhere in Maputo, some have closed, and none has any part in the game. The list is `SHOPS` in `js/config.js`.
+- Natu gave the five names, Tula Tula's blue locks, Muna's build and small bald patch, Tchova's light skin and cap, and Bubo without hair. Everything else about how the kids look is a placeholder (`KIDS` in `js/config.js`).
 - How the carts are built, what the stalls sell and cost, and the school uniforms.
 - What people shout: the `SHOUTS` list in `js/texts.js`, including the Changana lines.
 - The Portuguese spelling is the one from before the 1990 agreement, as in the studio's other games.

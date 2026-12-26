@@ -1,4 +1,4 @@
-// People, stalls, signs and trees, drawn by code in centimetres. Each is painted once and then reused at every distance.
+// People, stalls, street signs and trees, drawn by code in centimetres. Each is painted once and then reused at every distance.
 (function () {
   const TAU = Math.PI * 2, INK = '#2A1630', K = 1.5;               // K: pixels for each centimetre on the painted copy
   const oval = (g, x, y, rx, ry, f, rot = 0) => { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fillStyle = f; g.fill(); };
@@ -104,18 +104,17 @@
     g.beginPath(); g.moveTo(-14, 0); g.quadraticCurveTo(8, -260, 0, -560); g.lineTo(14, -560); g.quadraticCurveTo(26, -260, 14, 0); g.closePath(); g.fillStyle = '#8A5E55'; g.fill();
     for (let l = 0; l < 2; l++) for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * 0.5 + (hash(look * 9 + k) - 0.5) * 0.3 + l * 0.22, L = 190, ex = Math.cos(a) * L + 7, ey = Math.sin(a) * L * 0.5 - 480 + Math.abs(Math.cos(a)) * 40, mx = Math.cos(a) * L * 0.55 + 7, my = Math.sin(a) * L * 0.62 - 580; const col = l ? (k < 4 ? '#8C9A4B' : '#5F7F48') : '#3F5A44'; g.beginPath(); g.moveTo(7, -560); g.quadraticCurveTo(mx, my - 14, ex, ey); g.quadraticCurveTo(mx, my + 30, 7, -548); g.fillStyle = col; g.fill(); for (let j = 2; j < 9; j++) { const t = j / 9, u = 1 - t, qx = u * u * 7 + 2 * u * t * mx + t * t * ex, qy = u * u * -560 + 2 * u * t * my + t * t * ey; line(g, [[qx, qy], [qx + Math.cos(a) * 12, qy + 36 - t * 14]], 6, col); } }
   }
-  function sign(g, n) { const s = CONFIG.SHOPS[n % CONFIG.SHOPS.length]; rr(g, -82, -78, 164, 78, 8, INK); rr(g, -79, -75, 158, 72, 6, s[2]); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 18px Barlow, sans-serif'; g.fillStyle = '#FFD98A'; g.fillText(s[0], 0, -56, 146); word(g, s[1], 0, -29, 25, '#FFF4DC', 146); }
   function lamp(g) { line(g, [[0, 0], [0, -620]], 11, '#6B5A62'); line(g, [[0, -615], [70, -650]], 8, '#6B5A62'); rr(g, 60, -660, 50, 12, 6, '#FFF0C0'); }
   function avenue(g) { line(g, [[0, 0], [0, -262]], 7, '#6B5A62'); rr(g, -88, -262, 176, 48, 6, '#FFF4DC'); rr(g, -84, -258, 168, 40, 4, '#1F4E9C'); word(g, 'AV. ALBERT LUTHULI', 0, -237, 15, '#FFF4DC', 154); }
   function banner(g, text) { for (const x of [-395, 395]) { line(g, [[x, 0], [x, -400]], 14, '#A9743F'); } g.save(); g.beginPath(); g.moveTo(-392, -392); g.quadraticCurveTo(0, -362, 392, -392); g.lineTo(392, -288); g.quadraticCurveTo(0, -250, -392, -288); g.closePath(); g.clip(); g.fillStyle = '#D93A20'; g.fillRect(-400, -400, 800, 160); for (let i = 0; i < 30; i++) { const x = -385 + i * 27, y = (x / 392) ** 2; oval(g, x, -366 - y * 24 + 4, 9, 9, '#F6C445'); oval(g, x, -366 - y * 24 + 4, 4, 4, '#5B2350'); oval(g, x, -266 - y * 28, 9, 9, '#F6C445'); oval(g, x, -266 - y * 28, 4, 4, '#5B2350'); } word(g, text, 0, -314, 58, '#FFF4DC', 640); g.restore(); }
 
-  const BOX = { person: [62, 215, 8], stall: [104, 242, 10], tree: [330, 660, 10], palm: [230, 760, 10], sign: [84, 82, 4], lamp: [120, 670, 10], banner: [405, 410, 8], avenue: [92, 268, 6] };
+  const BOX = { person: [62, 215, 8], stall: [104, 242, 10], tree: [330, 660, 10], palm: [230, 760, 10], lamp: [120, 670, 10], banner: [405, 410, 8], avenue: [92, 268, 6] };
   const store = new Map();
   // get('person', 'mama', look, pose, back) gives { c, w, h, ox, oy } in centimetres
   function get(type, ...a) {
     const key = type + a.join('|'); let s = store.get(key); if (s) return s;
     const [hw, up, dn] = BOX[type], k = type === 'tree' || type === 'palm' || type === 'lamp' ? 0.8 : type === 'banner' ? 1 : K, c = document.createElement('canvas'); c.width = Math.ceil(hw * 2 * k); c.height = Math.ceil((up + dn) * k);
-    const g = c.getContext('2d'); g.scale(k, k); g.translate(hw, up); ({ person, stall, tree, palm, sign, lamp, banner, avenue })[type](g, ...a);
+    const g = c.getContext('2d'); g.scale(k, k); g.translate(hw, up); ({ person, stall, tree, palm, lamp, banner, avenue })[type](g, ...a);
     s = { c, w: hw * 2, h: up + dn, ox: hw, oy: up }; store.set(key, s); return s;
   }
 

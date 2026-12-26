@@ -25,7 +25,7 @@
       rTime: 'Tempo', rTop: 'Velocidade máxima', rCaps: 'Tampinhas ganhas', rBest: 'Novo recorde!', opened: 'Abriu-se uma descida nova: {n}.',
       wTitle: 'Oficina', wHave: 'Tens {n} tampinhas', wPlank: 'Tábua', wPlankB: 'Vira mais depressa e escorrega menos.', wBearing: 'Rolamentos', wBearingB: 'Andam mais e ouvem-se mais longe.', wSoles: 'Solas de pneu', wSolesB: 'As sandálias duram mais.',
       wPaint: 'Pintura', wName: 'Nome no carrinho', wMax: 'Completo', buy: 'Trocar por {n}', 
-      credits: 'Um jogo da Maningue Nice Studios: Natu, chefe da equipa; Vivianne, responsável pelo design; Carlos, responsável pelos testes. As pessoas são inventadas e ninguém se magoa. Os nomes nas lojas são uma homenagem a casas conhecidas, sem ligação ao jogo.'
+      credits: 'Um jogo da Maningue Nice Studios: Natu, chefe da equipa; Vivianne, responsável pelo design; Carlos, responsável pelos testes. As pessoas são inventadas e ninguém se magoa.'
     },
     en: {
       place: 'Avenida Albert Luthuli, Maputo',
@@ -51,7 +51,7 @@
       rTime: 'Time', rTop: 'Top speed', rCaps: 'Bottle caps won', rBest: 'New record!', opened: 'A new descent is open: {n}.',
       wTitle: 'Workshop', wHave: 'You have {n} bottle caps', wPlank: 'Plank', wPlankB: 'Turns quicker and slides less.', wBearing: 'Bearings', wBearingB: 'They roll faster and carry further.', wSoles: 'Tyre soles', wSolesB: 'Your sandals last longer.',
       wPaint: 'Paint', wName: 'Name on the cart', wMax: 'Complete', buy: 'Swap for {n}', 
-      credits: 'A game by Maningue Nice Studios: Natu, Manager of the Team; Vivianne, Game Designer Lead; Carlos, Test Lead. The people are invented, and nobody gets hurt. The shop names are a tribute to well-known places, which have no part in the game.'
+      credits: 'A game by Maningue Nice Studios: Natu, Manager of the Team; Vivianne, Game Designer Lead; Carlos, Test Lead. The people are invented, and nobody gets hurt.'
     }
   };
   // What people shout in the street. Always in the street's own words; English players get the meaning underneath.

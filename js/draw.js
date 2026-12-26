@@ -45,7 +45,7 @@
       const r = k => hash(seed + i * 17.3 + k), t = r(0), len = 9 + r(1) * 8, l = { z0: z, z1: z + len, col: pick(PAINT, r(2)), parts: [], type: t < 0.42 ? 'shop' : t < 0.72 ? 'flats' : 'garden', i };
       const add = (a, b, y0, y1, c, o = 0) => l.parts.push({ a: z + a, b: z + b, y0, y1, c, o });
       if (l.type === 'shop') {
-        l.h = 4.2 + r(3) * 1.2; l.sign = side < 0; add(0, len, 0, 0.7, '#8C5A5E'); l.awn = [z + 1, z + len - 1, pick(['#D93A20', '#1E6673', '#F0B02E', '#2F8757', '#B83E6B'], r(4))];
+        l.h = 4.2 + r(3) * 1.2; add(0, len, 0, 0.7, '#8C5A5E'); l.awn = [z + 1, z + len - 1, pick(['#D93A20', '#1E6673', '#F0B02E', '#2F8757', '#B83E6B'], r(4))];
         for (let a = 1.4; a < len - 2.2; a += 3) { add(a, a + 1.7, 0, 2.5, '#4B2A42'); add(a + 0.2, a + 1.5, 0.7, 2.1, pick(['#F0B02E', '#E46A92', '#7FC1B8', '#F4EBDD'], r(a))); add(a + 0.2, a + 1.5, 1.35, 1.45, '#4B2A42'); }
         add(0, len, l.h - 0.35, l.h, '#FFF1D6');
       } else if (l.type === 'flats') {
@@ -66,7 +66,7 @@
       put(z + 8, { k: 'tree', x: 12.6, sc: 0.62, l: Math.round(hash(i * 9 + seed) * 6) / 6 });
       const p = hash(seed + i * 8.1); if (p < 0.72) put(z + 5, { k: 'car', x: 5.05, type: p < 0.2 ? 'chapa' : 'car', c: pick(['#F4EBDD', '#B0413A', '#5C7E94', '#D8B36A', '#3E5F5A', '#C9C2BC'], hash(i + seed)) });
     }
-    let shop = track.level * 3; for (const l of decor.L) { if (l.sign) put(l.z0 + 2, { k: 'sign', x: WALL + 0.86, n: shop++ }); if (l.green) for (let a = 1; a < l.z1 - l.z0; a += 1.3) put(l.z0 + a, { k: 'bush', x: WALL - 0.15, y: 2.45, c: hash(l.i * 3) > 0.45 ? '#C2306B' : '#E07A2F', r: hash(a * 7 + l.i) }); if (l.green) put(l.z0 + 6, { k: 'palm', x: -7.5, l: l.i % 3 }); }
+    for (const l of decor.L) { if (l.green) for (let a = 1; a < l.z1 - l.z0; a += 1.3) put(l.z0 + a, { k: 'bush', x: WALL - 0.15, y: 2.45, c: hash(l.i * 3) > 0.45 ? '#C2306B' : '#E07A2F', r: hash(a * 7 + l.i) }); if (l.green) put(l.z0 + 6, { k: 'palm', x: -7.5, l: l.i % 3 }); }
     for (const [o, r] of track.stalls.map(o => [o, 1.2])) decor.shade.push({ x: o.x + 0.25, z: o.z + 0.3, rx: r, rz: 0.75 });
     put(track.length, { k: 'banner', x: 0 });
     for (let z = 13, i = 0; z < track.length; z += 150, i++) put(z, { k: 'avenue', x: 3.72 });
@@ -140,7 +140,7 @@
   const BIN = z => Math.floor(z / SEG);
   function thing(o, s, t) {
     const d = o.z - cz; if (d < NEAR + 0.25) return;
-    if (o.k === 'tree') { if (d > 3) stand(get('tree', o.l), o.x, 0, o.z, 1, o.sc); } else if (o.k === 'palm') { if (d > 2) stand(get('palm', o.l), o.x, 0, o.z); } else if (o.k === 'lamp') stand(get('lamp'), o.x, 0, o.z); else if (o.k === 'sign') stand(get('sign', o.n), o.x, 2.85, o.z);
+    if (o.k === 'tree') { if (d > 3) stand(get('tree', o.l), o.x, 0, o.z, 1, o.sc); } else if (o.k === 'palm') { if (d > 2) stand(get('palm', o.l), o.x, 0, o.z); } else if (o.k === 'lamp') stand(get('lamp'), o.x, 0, o.z);
     else if (o.k === 'bush') { const k = f / d, X = px(o.x, o.z), Y = py(gy(o.z) + o.y, o.z); for (let i = 0; i < 4; i++) oval(g, X + (hash(i + o.r) - 0.4) * k * 0.9, Y + (hash(i * 3 + o.r) - 0.35) * k * 0.8, k * 0.42, k * 0.34, fog(i % 2 ? o.c : '#5E7B45', d)); }
     else if (o.k === 'car') car(o, o.z, o.face || 1);
     else if (o.k === 'fan') { const near = s.carts.some(c => Math.abs(c.z - o.z) < 22), up = near && Math.sin(t * 9 + o.l * 40) > 0; stand(get('person', o.kind === 'mama' ? 'woman' : o.kind, o.l, near ? (up ? 'jump' : 'wave') : 'walk0', false), o.x, up ? 0.12 : 0, o.z, 1, 1.05); }

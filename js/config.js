@@ -40,13 +40,6 @@
     PLANK: [0, 40, 90], BEARING: [0, 45, 100], SOLES: [0, 30, 70],
     PAINT: ['#D93A20', '#1E6673', '#F0B02E', '#5B2350', '#2F8757', '#E46A92'],
 
-    // ---- Shop signs: well-known Mozambican names, in the game's own lettering, never their logos ----
-    SHOPS: [
-      ['CAPULANAS', 'Casa Elefante', '#D93A20'], ['LIVRARIA', 'Minerva Central', '#1E6673'], ['CAFÉ', 'Continental', '#5B2350'],
-      ['CINE-TEATRO', 'Scala', '#2B4C8C'], ['MODAS', 'Casa Fabião', '#B83E6B'], ['PASTELARIA', 'Nautilus', '#2F8757'],
-      ['RESTAURANTE', 'Piri Piri', '#B5481F'], ['RESTAURANTE', 'Costa do Sol', '#1E6673'], ['CINE', 'África', '#7A1F3D']
-    ],
-
     // ---- Who is racing: Natu's names; the looks not described by Natu are placeholders ----
     KIDS: [
       { name: 'Tula Tula', skin: '#6B4129', shirt: '#F6C445', shorts: '#5B2350', hair: 'locks', hc: '#2563D9', hl: '#6BA0FF', paint: 5 },
