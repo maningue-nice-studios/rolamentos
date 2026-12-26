@@ -38,7 +38,7 @@ node tests/players.js      # pretend players, from no steering to good, on all t
 ## Guessed, for the team to check
 
 - Avenida Albert Luthuli is a real avenue in Alto Maé, but the houses, the shops, the slope and the view of the bay and the Katembe bridge are made up. No photos of it were used.
-- Natu gave the five names, Tula Tula's blue locks, and Tchova's light skin and white hair. Everything else about how the kids look is a placeholder (`KIDS` in `js/config.js`).
+- Natu gave the five names, Tula Tula's blue locks, Muna's build, and Tchova's light skin, white hair and cap. Everything else about how the kids look is a placeholder (`KIDS` in `js/config.js`).
 - How the carts are built, what the stalls sell and cost, and the school uniforms.
 - What people shout: the `SHOUTS` list in `js/texts.js`, including the Changana lines.
 - The Portuguese spelling is the one from before the 1990 agreement, as in the studio's other games.

@@ -128,11 +128,11 @@
   // the same rider's face, for choosing who goes down. Fits a 60 x 60 square.
   function face(g, who) {
     rr(g, 0, 0, 60, 60, 8, '#9CCBBF');
-    const S = who.skin; rr(g, 8, 50, 44, 20, 10, who.shirt); rr(g, 25, 42, 10, 13, 4, S);
+    const S = who.skin; const B = who.wide || 1; rr(g, 30 - 22 * B, 50, 44 * B, 20, 10, who.shirt); rr(g, 30 - 5 * B, 42, 10 * B, 13, 4, S);
     if (who.hair === 'locks') for (let i = 0; i < 9; i++) { const p = i / 4 - 1; line(g, [[30 + p * 10, 14], [30 + p * 20, 24], [30 + p * 22, 48 - Math.abs(Math.abs(p) - 0.7) * 8]], 5.6, i % 2 ? who.hl : who.hc); }
-    oval(g, 14.5, 31, 3.4, 4.4, S); oval(g, 45.5, 31, 3.4, 4.4, S); oval(g, 30, 30, 15, 16.5, S);
+    oval(g, 14.5, 31, 3.4, 4.4, S); oval(g, 45.5, 31, 3.4, 4.4, S); oval(g, 30, 30, 15, 16.5, S); if (B > 1) oval(g, 30, 36, 17.5, 12, S);
     const top = (c, h) => { g.beginPath(); g.ellipse(30, 25, 15.8, h, 0, Math.PI, TAU); g.quadraticCurveTo(30, 17, 14.2, 25); g.fillStyle = c; g.fill(); };
-    if (who.hair === 'high') rr(g, 15.5, 2, 29, 21, 8, who.hc); if (who.hair === 'cap') { top(who.hat, 15); rr(g, 12, 21, 36, 5.4, 2.7, who.hat); g.fillStyle = 'rgba(42,22,48,.25)'; g.fillRect(14, 24.6, 32, 1.8); } else { top(who.hc, 13.5); if (who.hair === 'short') for (let i = 0; i < 6; i++) oval(g, 17.5 + i * 5, 17 - Math.sin((i + 0.5) / 6 * Math.PI) * 6, 4, 4, who.hc); } if (who.hair === 'locks') for (let i = 0; i < 5; i++) line(g, [[20 + i * 5, 12.5], [18.5 + i * 5.8, 19]], 4, i % 2 ? who.hl : who.hc);
+    if (who.hair === 'high') rr(g, 15.5, 2, 29, 21, 8, who.hc); if (who.hair === 'cap') { for (const d of [-1, 1]) for (let i = 0; i < 3; i++) oval(g, 30 + d * (15.6 - i * 0.5), 24 + i * 4, 3.5, 3.4, who.hc); top(who.hat, 15); rr(g, 12, 21, 36, 5.4, 2.7, who.hat); g.fillStyle = 'rgba(42,22,48,.25)'; g.fillRect(14, 24.6, 32, 1.8); } else { top(who.hc, 13.5); if (who.hair === 'short') for (let i = 0; i < 6; i++) oval(g, 17.5 + i * 5, 17 - Math.sin((i + 0.5) / 6 * Math.PI) * 6, 4, 4, who.hc); } if (who.hair === 'locks') for (let i = 0; i < 5; i++) line(g, [[20 + i * 5, 12.5], [18.5 + i * 5.8, 19]], 4, i % 2 ? who.hl : who.hc);
     oval(g, 24, 31, 2.1, 2.7, INK); oval(g, 36, 31, 2.1, 2.7, INK); if (who.hl && who.hair !== 'locks') { line(g, [[21, 26.4], [26, 25.8]], 1.7, who.hl); line(g, [[34, 25.8], [39, 26.4]], 1.7, who.hl); } g.beginPath(); g.arc(30, 36, 5, 0.2, Math.PI - 0.2); g.closePath(); g.fillStyle = '#FFFDF6'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = '#4A1520'; g.stroke();
   }
 
@@ -145,17 +145,18 @@
     // plank
     poly(g, [[-27, -20], [27, -20], [19 + steer * 2, -57], [-19 + steer * 2, -57]], wood); for (const x of [-9, 9]) line(g, [[x, -21], [x * 0.72 + steer * 2, -56]], 1.4, 'rgba(90,50,30,.45)');
     rr(g, -42, -21, 84, 8, 3, '#8A5B36'); wheel(-42, 0, 1); wheel(42, 0, 1);
-    const f1 = [-32 - steer * 2, -58 - steer * 10], f2 = [32 - steer * 2, -58 + steer * 10], S = who.skin;
+    const f1 = [-32 - steer * 2, -58 - steer * 10], f2 = [32 - steer * 2, -58 + steer * 10], S = who.skin, B = who.wide || 1, L = 1 + (B - 1) * 0.8;   // B: how broad the rider is
     if (!noRider) {
       // legs reach for the axle, or for the ground when braking
-      for (const d of [-1, 1]) { const foot = brake ? [d * 56, -5] : [d * 25 - steer * 2, -61 + d * steer * 9], knee = brake ? [d * 38, -34] : [d * 27, -47]; line(g, [[d * 9, -32], knee, foot], 11, S); line(g, [[d * 9, -32], [(d * 9 + knee[0] * 2) / 3, (-32 + knee[1] * 2) / 3]], 14, who.shorts); if (brake) { rr(g, foot[0] - 7, foot[1] - 3, 15, 7, 3, '#C98A3A'); rr(g, foot[0] - 7, foot[1] + 1.5, 15, 3.5, 1.5, '#3B2520'); } else oval(g, foot[0], foot[1], 6, 7.5, '#C98A3A'); }
+      for (const d of [-1, 1]) { const foot = brake ? [d * 56, -5] : [d * 25 - steer * 2, -61 + d * steer * 9], knee = brake ? [d * 38, -34] : [d * 27, -47]; line(g, [[d * 9 * B, -32], knee, foot], 11 * L, S); line(g, [[d * 9 * B, -32], [(d * 9 + knee[0] * 2) / 3, (-32 + knee[1] * 2) / 3]], 14 * L, who.shorts); if (brake) { rr(g, foot[0] - 7, foot[1] - 3, 15, 7, 3, '#C98A3A'); rr(g, foot[0] - 7, foot[1] + 1.5, 15, 3.5, 1.5, '#3B2520'); } else oval(g, foot[0], foot[1], 6, 7.5, '#C98A3A'); }
       g.save(); g.translate(0, -26); g.rotate(lean); const sh = -52;
       const hand = d => cheer ? [d * 30, sh - 42] : [d * 15 - steer * 7, sh + 22 - d * steer * 5];
-      for (const d of [-1, 1]) { const h = hand(d); line(g, [[d * 15, sh + 5], cheer ? [d * 28, sh - 12] : [d * 27, sh + 17], h], 8.5, S); line(g, [[d * 15, sh + 5], cheer ? [d * 23, sh - 5] : [d * 23, sh + 13]], 12, who.shirt); }
-      rr(g, -15, -14, 30, 17, 6, who.shorts); g.beginPath(); g.moveTo(-18, sh + 5); g.quadraticCurveTo(0, sh - 7, 18, sh + 5); g.lineTo(15, -8); g.lineTo(-15, -8); g.closePath(); g.fillStyle = who.shirt; g.fill(); poly(g, [[7, sh], [18, sh + 5], [15, -8], [8, -8]], 'rgba(42,22,48,.18)');
+      for (const d of [-1, 1]) { const h = hand(d); line(g, [[d * 15 * B, sh + 6], cheer ? [d * 28 * B, sh - 12] : [d * 27 * B, sh + 17], h], 8.5 * L, S); line(g, [[d * 15 * B, sh + 6], cheer ? [d * 23 * B, sh - 5] : [d * 23 * B, sh + 13]], 12 * L, who.shirt); }
+      rr(g, -15 * B, -14, 30 * B, 17, 6, who.shorts); const belly = (B - 1) * 26, body = () => { g.beginPath(); g.moveTo(-18 * B, sh + 5); g.quadraticCurveTo(0, sh - 7, 18 * B, sh + 5); g.quadraticCurveTo(16.5 * B + belly, sh + 30, 15 * B, -8); g.lineTo(-15 * B, -8); g.quadraticCurveTo(-16.5 * B - belly, sh + 30, -18 * B, sh + 5); g.closePath(); };
+      body(); g.fillStyle = who.shirt; g.fill(); g.save(); body(); g.clip(); g.fillStyle = 'rgba(42,22,48,.18)'; g.fillRect(7.5 * B, sh - 4, 40, 56); g.restore();
       if (who.num) word(g, who.num, 0, sh + 24, 17, 'rgba(42,22,48,.75)', 26);
-      rr(g, -4.5, sh - 9, 9, 12, 4, S); oval(g, -13, sh - 19, 3, 4, S); oval(g, 13, sh - 19, 3, 4, S); oval(g, 0, sh - 20, 13, 14, S);
-      if (who.hair === 'cap') { g.beginPath(); g.ellipse(0, sh - 22, 13.8, 13, 0, Math.PI * 0.94, Math.PI * 2.06); g.closePath(); g.fillStyle = who.hat; g.fill(); oval(g, 0, sh - 35, 2.2, 2, '#FFF4DC'); rr(g, -8, sh - 23, 16, 4, 2, 'rgba(42,22,48,.4)'); }
+      rr(g, -4.5 * B, sh - 9, 9 * B, 12, 4, S); oval(g, -13, sh - 19, 3, 4, S); oval(g, 13, sh - 19, 3, 4, S); oval(g, 0, sh - 20, 13, 14, S); if (B > 1) oval(g, 0, sh - 14, 14, 9.5, S);
+      if (who.hair === 'cap') { oval(g, 0, sh - 18, 13.4, 12, who.hc); for (let i = 0; i < 6; i++) oval(g, -10 + i * 4, sh - 10 + Math.sin((i + 0.5) / 6 * Math.PI) * 3, 3.2, 3.2, who.hc); if (who.hl) line(g, [[-6, sh - 13], [-5, sh - 8]], 1.3, who.hl), line(g, [[5, sh - 13], [4, sh - 8]], 1.3, who.hl); g.beginPath(); g.ellipse(0, sh - 24, 13.8, 13, 0, Math.PI * 0.94, Math.PI * 2.06); g.closePath(); g.fillStyle = who.hat; g.fill(); oval(g, 0, sh - 35, 2.2, 2, '#FFF4DC'); rr(g, -8, sh - 23, 16, 4, 2, 'rgba(42,22,48,.4)'); }
       else { const hc = who.hc, tall = who.hair === 'locks'; if (tall) locks(g, who, sh, lean, true); oval(g, 0, sh - 22, 13.6, 13, hc); if (who.hl && !tall) { g.save(); g.beginPath(); g.ellipse(0, sh - 22, 13.6, 13, 0, 0, TAU); g.clip(); g.fillStyle = who.hl; g.fillRect(5, sh - 40, 12, 34); g.restore(); } if (tall) locks(g, who, sh, lean, false); if (who.hair === 'high') rr(g, -12, sh - 43, 24, 20, 8, hc); if (who.hair === 'braids') for (const d of [-1, 1]) { line(g, [[d * 9, sh - 24], [d * 17, sh - 10], [d * 16, sh + 4]], 6, '#1E1512'); oval(g, d * 16, sh + 6, 3.6, 3.6, '#F6C445'); } }
       g.restore();
       if (!cheer) { const c = Math.cos(lean), s = Math.sin(lean), at = d => { const h = hand(d); return [h[0] * c - h[1] * s, -26 + h[0] * s + h[1] * c]; }; line(g, [f1, at(-1)], 2, '#F4EBDD'); line(g, [f2, at(1)], 2, '#F4EBDD'); }

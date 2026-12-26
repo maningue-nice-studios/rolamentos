@@ -43,8 +43,8 @@
     // ---- Who is racing: Natu's names; the looks not described by Natu are placeholders ----
     KIDS: [
       { name: 'Tula Tula', skin: '#6B4129', shirt: '#F6C445', shorts: '#5B2350', hair: 'locks', hc: '#2563D9', hl: '#6BA0FF', paint: 5 },
-      { name: 'Muna', skin: '#7A4A2E', shirt: '#2F8FA3', shorts: '#23456B', hair: 'short', hc: '#1E1512', paint: 4 },
-      { name: 'Tchova', skin: '#F3D0B5', shirt: '#D93A20', shorts: '#23456B', hair: 'short', hc: '#FBF7EE', hl: '#DDD2C2', paint: 1 },
+      { name: 'Muna', wide: 1.36, skin: '#7A4A2E', shirt: '#2F8FA3', shorts: '#23456B', hair: 'short', hc: '#1E1512', paint: 4 },
+      { name: 'Tchova', skin: '#F3D0B5', shirt: '#D93A20', shorts: '#23456B', hair: 'cap', hat: '#F6C445', hc: '#FBF7EE', hl: '#DDD2C2', paint: 1 },
       { name: 'Azri', skin: '#5F3A25', shirt: '#F4EBDD', shorts: '#8C2F39', hair: 'high', hc: '#1E1512', paint: 2 },
       { name: 'Bubo', skin: '#8A5636', shirt: '#6D9A3B', shorts: '#4A3B35', hair: 'cap', hat: '#F2762E', hc: '#1E1512', paint: 3 }
     ]
