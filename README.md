@@ -4,7 +4,7 @@
 
 *[Português mais abaixo.](#português)*
 
-One plank, four ball bearings and a rope. Tula Tula, Muna, Tchova, Azri and Bubo race down the broken pavement of Avenida Albert Luthuli in Maputo, between the potholes, the mamas' tomatoes, the credit sellers, the shoe shiner and the school kids. Choose who you ride as; the other four race you.
+One plank, four ball bearings and a rope. Tula Tula, Muna, Tchova, Amrekano and Bubo race down the broken pavement of Avenida Albert Luthuli in Maputo, between the potholes, the mamas' tomatoes, the credit sellers, the shoe shiner and the school kids. Choose who you ride as; the other four race you.
 
 A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne (Game Designer Lead) and Carlos (Test Lead). It began with Natu telling how kids ride these carts downhill in Maputo. The people are invented, and nobody gets hurt. It's only for the game: real streets have cars, and the cart has no brakes.
 
@@ -47,6 +47,6 @@ A licence has not been chosen yet. All pictures, sounds and music are made by th
 
 ## Português
 
-Uma tábua, quatro rolamentos e uma corda. Desce a Avenida Albert Luthuli, em Maputo, com a Tula Tula, o Muna, o Tchova, Azri ou Bubo, contra os outros quatro. Foge dos buracos e não deites abaixo os tomates da mamã.
+Uma tábua, quatro rolamentos e uma corda. Desce a Avenida Albert Luthuli, em Maputo, com a Tula Tula, o Muna, o Tchova, Amrekano ou Bubo, contra os outros quatro. Foge dos buracos e não deites abaixo os tomates da mamã.
 
 Guia com as setas, ou com A e D, e trava com o Espaço: são as sandálias, e gastam-se. No telemóvel, arrasta o dedo para os lados e usa o botão redondo para travar. Quanto mais depressa fores, mais longe te ouvem e saltam para o lado. Se derrubares uma banca, ajudas a apanhar tudo; à terceira, a mamã fica com o carrinho. As pessoas são inventadas e ninguém se magoa. É só no jogo: na rua a sério há carros, e o carrinho não tem travões.
