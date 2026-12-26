@@ -6,7 +6,7 @@
 
 One plank, four ball bearings and a rope. Tula Tula, Muna, Tchova, Azri and Bubo race down the broken pavement of Avenida Albert Luthuli in Maputo, between the potholes, the mamas' tomatoes, the credit sellers, the shoe shiner and the school kids. Choose who you ride as; the other four race you.
 
-A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne (Game Designer Lead) and Carlos (Test Lead). It began with Natu telling how kids ride these carts downhill in Maputo. The people and shops are invented, and nobody gets hurt. It's only for the game: real streets have cars, and the cart has no brakes.
+A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne (Game Designer Lead) and Carlos (Test Lead). It began with Natu telling how kids ride these carts downhill in Maputo. The people are invented, and nobody gets hurt. It's only for the game: real streets have cars, and the cart has no brakes.
 
 ![Five carts heading down the pavement, with a pothole behind them](screenshot.png)
 
@@ -37,8 +37,9 @@ node tests/players.js      # pretend players, from no steering to good, on all t
 
 ## Guessed, for the team to check
 
-- Avenida Albert Luthuli is a real avenue in Alto Maé, but the houses, the shops, the slope and the view of the bay and the Katembe bridge are made up. No photos of it were used.
-- Natu gave the five names, Tula Tula's blue locks, Muna's build, and Tchova's light skin and cap. Everything else about how the kids look is a placeholder (`KIDS` in `js/config.js`).
+- Avenida Albert Luthuli is a real avenue in Alto Maé, but the houses, the slope and the view of the bay and the Katembe bridge are made up. No photos of it were used.
+- Natu gave the five names, Tula Tula's blue locks, Muna's build and small bald patch, and Tchova's light skin and cap, and Bubo without hair. Everything else about how the kids look is a placeholder (`KIDS` in `js/config.js`).
+- The shop signs carry well-known names as a tribute: Casa Elefante, Minerva Central, Café Continental, Cine-Teatro Scala, Casa Fabião, Nautilus, Piri Piri, Costa do Sol and Cine África. They are written in the game's own lettering, with no logos. The real places stand or stood elsewhere in Maputo, some have closed, and none has any part in the game. The list is `SHOPS` in `js/config.js`.
 - How the carts are built, what the stalls sell and cost, and the school uniforms.
 - What people shout: the `SHOUTS` list in `js/texts.js`, including the Changana lines.
 - The Portuguese spelling is the one from before the 1990 agreement, as in the studio's other games.
@@ -49,4 +50,4 @@ A licence has not been chosen yet. All pictures, sounds and music are made by th
 
 Uma tábua, quatro rolamentos e uma corda. Desce a Avenida Albert Luthuli, em Maputo, com a Tula Tula, o Muna, o Tchova, Azri ou Bubo, contra os outros quatro. Foge dos buracos e não deites abaixo os tomates da mamã.
 
-Guia com as setas, ou com A e D, e trava com o Espaço: são as sandálias, e gastam-se. No telemóvel, arrasta o dedo para os lados e usa o botão redondo para travar. Quanto mais depressa fores, mais longe te ouvem e saltam para o lado. Se derrubares uma banca, ajudas a apanhar tudo; à terceira, a mamã fica com o carrinho. As pessoas e as lojas são inventadas e ninguém se magoa. É só no jogo: na rua a sério há carros, e o carrinho não tem travões.
+Guia com as setas, ou com A e D, e trava com o Espaço: são as sandálias, e gastam-se. No telemóvel, arrasta o dedo para os lados e usa o botão redondo para travar. Quanto mais depressa fores, mais longe te ouvem e saltam para o lado. Se derrubares uma banca, ajudas a apanhar tudo; à terceira, a mamã fica com o carrinho. As pessoas são inventadas e ninguém se magoa. É só no jogo: na rua a sério há carros, e o carrinho não tem travões.

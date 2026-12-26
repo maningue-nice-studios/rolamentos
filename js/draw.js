@@ -66,7 +66,7 @@
       put(z + 8, { k: 'tree', x: 12.6, sc: 0.62, l: Math.round(hash(i * 9 + seed) * 6) / 6 });
       const p = hash(seed + i * 8.1); if (p < 0.72) put(z + 5, { k: 'car', x: 5.05, type: p < 0.2 ? 'chapa' : 'car', c: pick(['#F4EBDD', '#B0413A', '#5C7E94', '#D8B36A', '#3E5F5A', '#C9C2BC'], hash(i + seed)) });
     }
-    for (const l of decor.L) { if (l.sign) put(l.z0 + 2, { k: 'sign', x: WALL + 0.72, n: l.i }); if (l.green) for (let a = 1; a < l.z1 - l.z0; a += 1.3) put(l.z0 + a, { k: 'bush', x: WALL - 0.15, y: 2.45, c: hash(l.i * 3) > 0.45 ? '#C2306B' : '#E07A2F', r: hash(a * 7 + l.i) }); if (l.green) put(l.z0 + 6, { k: 'palm', x: -7.5, l: l.i % 3 }); }
+    let shop = track.level * 3; for (const l of decor.L) { if (l.sign) put(l.z0 + 2, { k: 'sign', x: WALL + 0.86, n: shop++ }); if (l.green) for (let a = 1; a < l.z1 - l.z0; a += 1.3) put(l.z0 + a, { k: 'bush', x: WALL - 0.15, y: 2.45, c: hash(l.i * 3) > 0.45 ? '#C2306B' : '#E07A2F', r: hash(a * 7 + l.i) }); if (l.green) put(l.z0 + 6, { k: 'palm', x: -7.5, l: l.i % 3 }); }
     for (const [o, r] of track.stalls.map(o => [o, 1.2])) decor.shade.push({ x: o.x + 0.25, z: o.z + 0.3, rx: r, rz: 0.75 });
     put(track.length, { k: 'banner', x: 0 });
     for (let z = 13, i = 0; z < track.length; z += 150, i++) put(z, { k: 'avenue', x: 3.72 });
