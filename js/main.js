@@ -5,12 +5,13 @@
   let touch = matchMedia('(pointer: coarse)').matches;
   let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* no saved game */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* play without saving */ } };
-  store = { caps: 0, open: 1, best: {}, seen: {}, paint: null, name: '', rider: 0, ...store, gear: { plank: 0, bearing: 0, soles: 0, ...store.gear } };
+  store = { caps: 0, open: 1, best: {}, seen: {}, paint: null, rider: 0, ...store, names: { ...store.names }, gear: { plank: 0, bearing: 0, soles: 0, ...store.gear } };
   let lang = store.lang || (C.FIRST_LANGUAGE !== 'auto' ? C.FIRST_LANGUAGE : /^pt/i.test(navigator.language) ? 'pt' : 'en');
   const T = (k, n) => { const s = TEXT[lang][k]; return n === undefined ? s : s.replace('{n}', n); };
   if (!C.KIDS[store.rider]) store.rider = 0;
+  delete store.name; // older saves kept one typed name for every kid; now each kid has their own in store.names
   const kid = () => C.KIDS[store.rider], paint = () => store.paint ?? kid().paint;
-  const cartName = () => (store.name || kid().name).toUpperCase(), style = () => ({ paint: C.PAINT[paint()], name: cartName(), gear: store.gear });
+  const cartName = () => (store.names[kid().name] || kid().name).toUpperCase(), style = () => ({ paint: C.PAINT[paint()], name: cartName(), gear: store.gear });
   const secs = t => { const n = t.toFixed(1); return (lang === 'pt' ? n.replace('.', ',') : n) + ' s'; };
   let screen = 'title', level = Math.min(store.open, 3) - 1, run, demo, result = null, clock = 0, acc = 0, last = 0, shake = 0, hintT = 0, endT = 0, told = {}, top = 0, clack = 0, spoke = 0, petals = 0, from = 'title';
 
@@ -30,7 +31,7 @@
     $('riders').replaceChildren(...C.KIDS.map((k, i) => { const b = el('button'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 144; g.scale(2.4, 2.4); SPRITES.face(g, k); b.type = 'button'; b.setAttribute('aria-pressed', i === store.rider); b.append(c, el('span', k.name)); b.onclick = () => { store.rider = i; save(); riders(); newDemo(); $('riders').children[i].focus({ preventScroll: true }); }; return b; }));
   }
   function shop() {
-    $('have').lastElementChild.textContent = T('wHave', store.caps); $('cartName').value = store.name; $('cartName').placeholder = kid().name;
+    $('have').lastElementChild.textContent = T('wHave', store.caps); $('cartName').value = store.names[kid().name] || ''; $('cartName').placeholder = kid().name;
     $('shop').replaceChildren(...[['plank', 'wPlank', C.PLANK], ['bearing', 'wBearing', C.BEARING], ['soles', 'wSoles', C.SOLES]].map(([k, t, price]) => {
       const d = el('div'), dots = el('span', undefined, 'dots'), now = store.gear[k], cost = price[now + 1], b = el('button', cost ? T('buy', cost) : T('wMax')); for (let i = 1; i < 3; i++) dots.append(el('i', undefined, i <= now ? 'on' : '')); b.type = 'button'; b.disabled = !cost || store.caps < cost;
       b.onclick = () => { store.caps -= cost; store.gear[k]++; save(); SOUND.start(); SOUND.fx('buy'); shop(); }; d.append(el('b', T(t)), dots, el('p', T(t + 'B')), b); return d;
@@ -125,7 +126,7 @@
   $('pauseBtn').onclick = pause; $('resumeBtn').onclick = resume; document.querySelectorAll('.sound').forEach(b => { b.onclick = toggleSound; }); document.querySelectorAll('.lang').forEach(b => { b.onclick = () => { lang = store.lang = lang === 'pt' ? 'en' : 'pt'; save(); words(); }; });
   document.querySelectorAll('.howBtn').forEach(b => { b.onclick = () => { from = screen; show('how'); }; }); $('howClose').onclick = () => show(from); document.querySelectorAll('.quit').forEach(b => { b.onclick = () => { SOUND.sleep(false); show('title'); }; }); document.querySelectorAll('.againBtn').forEach(b => { b.onclick = () => startRun(level); });
   $('nextBtn').onclick = () => startRun(result.lost || level === 2 ? level : level + 1); $('workBtn').onclick = $('rWork').onclick = () => { from = screen; show('work'); }; $('workClose').onclick = () => show('title'); $('workPlay').onclick = () => startRun(result && !result.lost ? Math.min(level + 1, 2, store.open - 1) : Math.min(level, store.open - 1));
-  $('cartName').addEventListener('input', e => { store.name = e.target.value.replace(/[^\p{L}\p{N} !.'-]/gu, '').slice(0, 9); if (e.target.value !== store.name) e.target.value = store.name; save(); }); $('cartName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  $('cartName').addEventListener('input', e => { const name = e.target.value.replace(/[^\p{L}\p{N} !.'-]/gu, '').slice(0, 9); store.names[kid().name] = name.trim(); if (e.target.value !== name) e.target.value = name; save(); }); $('cartName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (screen === 'run' && !run.over) pause(); else SOUND.sleep(true); } else if (screen !== 'pause') SOUND.sleep(false); });
   addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
   const canvas = $('street'); const fit = () => DRAW.resize(canvas); addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
