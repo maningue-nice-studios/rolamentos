@@ -62,8 +62,17 @@
     <h2 data-t="wTitle"></h2><p id="have"><svg viewBox="0 0 24 24"><use href="#cap"/></svg><span></span></p>
     <canvas id="bench"></canvas>
     <div id="shop"></div>
-    <div class="two"><div><b data-t="wPaint"></b><div id="paint"></div></div><label><b data-t="wName"></b><input id="cartName" type="text" maxlength="9" autocomplete="off" spellcheck="false"></label></div>
+    <div class="two"><div><b data-t="wPaint"></b><div id="paint"></div></div><label><b data-t="wName"></b><input id="cartName" class="name" type="text" maxlength="12" autocomplete="off" spellcheck="false"></label></div>
     <div class="buttons"><button id="workPlay" class="main" type="button" data-t="play"></button><button id="workClose" type="button" data-t="quit"></button></div>
+  </section>
+
+  <section id="ask" class="panel small" hidden>
+    <form>
+      <h2><label for="playerName" data-t="askTitle"></label></h2>
+      <input id="playerName" class="name" type="text" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" spellcheck="false" aria-describedby="askNote">
+      <p id="askNote" class="fine" data-t="askNote"></p>
+      <div class="buttons"><button class="main" type="submit" data-t="play"></button></div>
+    </form>
   </section>
 
   <section id="pause" class="panel small" hidden>

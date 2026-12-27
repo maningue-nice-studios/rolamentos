@@ -22,7 +22,8 @@ A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne 
 - **The noise is your horn.** The faster you go, the further off people hear you and jump aside. Headphones hear nothing.
 - **Knock over a stall and you help pick it up.** The third time, the mama keeps your cart.
 - **Potholes slow every cart and throw it sideways**, yours and the others'. The bottle caps show a way without holes, and there is always a way past.
-- Bottle caps buy a better plank, bigger bearings and tyre soles. Paint and a name on the back are free.
+- Bottle caps buy a better plank, bigger bearings and tyre soles. Paint is free.
+- Before the first race the game asks for your name and paints it on your cart, whoever you ride as. It is only saved in the browser, and the workshop can change it.
 
 The game follows the browser's language and has a button to change it. Nothing to install or build: open `index.html`. For GitHub Pages: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 

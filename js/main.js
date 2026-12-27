@@ -5,13 +5,13 @@
   let touch = matchMedia('(pointer: coarse)').matches;
   let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* no saved game */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch { /* play without saving */ } };
-  store = { caps: 0, open: 1, best: {}, seen: {}, paint: null, rider: 0, ...store, names: { ...store.names }, gear: { plank: 0, bearing: 0, soles: 0, ...store.gear } };
+  store = { caps: 0, open: 1, best: {}, seen: {}, paint: null, rider: 0, player: null, ...store, gear: { plank: 0, bearing: 0, soles: 0, ...store.gear } };
   let lang = store.lang || (C.FIRST_LANGUAGE !== 'auto' ? C.FIRST_LANGUAGE : /^pt/i.test(navigator.language) ? 'pt' : 'en');
   const T = (k, n) => { const s = TEXT[lang][k]; return n === undefined ? s : s.replace('{n}', n); };
   if (!C.KIDS[store.rider]) store.rider = 0;
-  delete store.name; // older saves kept one typed name for every kid; now each kid has their own in store.names
+  delete store.name; delete store.names; // cart names from older saves; now the player gives one name, store.player (null: not asked yet)
   const kid = () => C.KIDS[store.rider], paint = () => store.paint ?? kid().paint;
-  const cartName = () => (store.names[kid().name] || kid().name).toUpperCase(), style = () => ({ paint: C.PAINT[paint()], name: cartName(), gear: store.gear });
+  const cartName = () => (store.player || kid().name).toUpperCase(), style = () => ({ paint: C.PAINT[paint()], name: cartName(), gear: store.gear });
   const secs = t => { const n = t.toFixed(1); return (lang === 'pt' ? n.replace('.', ',') : n) + ' s'; };
   let screen = 'title', level = Math.min(store.open, 3) - 1, run, demo, result = null, clock = 0, acc = 0, last = 0, shake = 0, hintT = 0, endT = 0, told = {}, top = 0, clack = 0, spoke = 0, petals = 0, from = 'title';
 
@@ -25,13 +25,13 @@
   function soundLabel() { document.querySelectorAll('.sound').forEach(b => { b.setAttribute('aria-label', T(SOUND.isOn() ? 'soundOff' : 'soundOn')); b.classList.toggle('off', !SOUND.isOn()); }); }
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
   function levels() {
-    $('levels').replaceChildren(...C.LEVELS.map((l, i) => { const b = el('button'); b.type = 'button'; b.disabled = i >= store.open; b.append(el('b', T('levels')[i]), el('span', b.disabled ? T('locked') : T('levelNote')[i]), el('small', b.disabled ? '' : store.best[i] ? T('best', secs(store.best[i])) : T('play'))); b.onclick = () => startRun(i); return b; }));
+    $('levels').replaceChildren(...C.LEVELS.map((l, i) => { const b = el('button'); b.type = 'button'; b.disabled = i >= store.open; b.append(el('b', T('levels')[i]), el('span', b.disabled ? T('locked') : T('levelNote')[i]), el('small', b.disabled ? '' : store.best[i] ? T('best', secs(store.best[i])) : T('play'))); b.onclick = () => ride(i); return b; }));
   }
   function riders() {
     $('riders').replaceChildren(...C.KIDS.map((k, i) => { const b = el('button'), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 144; g.scale(2.4, 2.4); SPRITES.face(g, k); b.type = 'button'; b.setAttribute('aria-pressed', i === store.rider); b.append(c, el('span', k.name)); b.onclick = () => { store.rider = i; save(); riders(); newDemo(); $('riders').children[i].focus({ preventScroll: true }); }; return b; }));
   }
   function shop() {
-    $('have').lastElementChild.textContent = T('wHave', store.caps); $('cartName').value = store.names[kid().name] || ''; $('cartName').placeholder = kid().name;
+    $('have').lastElementChild.textContent = T('wHave', store.caps); $('cartName').value = store.player || ''; $('cartName').placeholder = kid().name;
     $('shop').replaceChildren(...[['plank', 'wPlank', C.PLANK], ['bearing', 'wBearing', C.BEARING], ['soles', 'wSoles', C.SOLES]].map(([k, t, price]) => {
       const d = el('div'), dots = el('span', undefined, 'dots'), now = store.gear[k], cost = price[now + 1], b = el('button', cost ? T('buy', cost) : T('wMax')); for (let i = 1; i < 3; i++) dots.append(el('i', undefined, i <= now ? 'on' : '')); b.type = 'button'; b.disabled = !cost || store.caps < cost;
       b.onclick = () => { store.caps -= cost; store.gear[k]++; save(); SOUND.start(); SOUND.fx('buy'); shop(); }; d.append(el('b', T(t)), dots, el('p', T(t + 'B')), b); return d;
@@ -41,11 +41,13 @@
 
   // ---------- screens ----------
   function show(name) {
-    screen = name; document.body.dataset.screen = name; for (const id of ['title', 'how', 'work', 'pause', 'result']) $(id).hidden = id !== name;
+    screen = name; document.body.dataset.screen = name; for (const id of ['title', 'how', 'work', 'ask', 'pause', 'result']) $(id).hidden = id !== name;
     const b = document.querySelector(`#${name} .main`) || document.querySelector(`#${name} button:not(:disabled)`); if (b && !touch) b.focus({ preventScroll: true });
     if (name !== 'run') { drag.on = false; $('rope').classList.remove('on'); hint(''); SOUND.roll(0, 0, false, false); } if (name === 'work') shop(); if (name === 'title') { levels(); newDemo(); }
   }
   function newDemo() { demo = SIM.newRun(Math.min(store.open, 3) - 1, undefined, store.rider); demo.t = -0.02; DRAW.clear(); for (let i = 0; i < 240; i++) { SIM.drive(demo, demo.carts[0], 0.95, 1 / 60); SIM.step(demo, 1 / 60); } demo.events.length = 0; }
+  // the first race waits for the player's name; an empty name means the kid's own
+  function ride(i) { if (store.player !== null) { startRun(i); return; } level = i; show('ask'); $('playerName').value = ''; $('playerName').placeholder = kid().name; $('playerName').focus({ preventScroll: true }); }
   function startRun(i) {
     level = i; SOUND.start(); SOUND.sleep(false); run = SIM.newRun(level, store.gear, store.rider); result = null; told = {}; acc = 0; shake = 0; endT = 0; top = 0; drag.on = false; held = false; for (const k in keys) delete keys[k]; DRAW.clear(); $('help').hidden = true; show('run'); if (document.activeElement) document.activeElement.blur();
     if ((store.seen.steer || 0) < 3) { store.seen.steer = (store.seen.steer || 0) + 1; hint(T(touch ? 'hSteerTouch' : 'hSteer'), 6); }
@@ -111,6 +113,7 @@
     if (screen === 'run') { if (DIR[e.code] || STOP[e.code] || e.code === 'ArrowUp') { e.preventDefault(); if (touch) { touch = false; document.body.classList.remove('touch'); } if (!e.repeat && STOP[e.code] && tapHelp()) return; if (!e.repeat || keys[e.code]) keys[e.code] = true; } if ((e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) pause(); }
     else if (screen === 'pause' && (e.code === 'KeyP' || e.code === 'Escape') && !e.repeat) resume(); else if ((screen === 'how' || screen === 'work') && e.code === 'Escape') show(from);
   });
+  $('ask').addEventListener('keydown', e => { if (e.key === 'Escape') show('title'); });
   addEventListener('keyup', e => { delete keys[e.code]; });
   const pad = $('pad'), rope = $('rope'), R = 52;
   pad.addEventListener('pointerdown', e => { e.preventDefault(); touch = e.pointerType !== 'mouse'; if (touch) document.body.classList.add('touch'); if (tapHelp()) return; if (drag.on) return; Object.assign(drag, { on: true, id: e.pointerId, x0: e.clientX, v: 0 }); try { pad.setPointerCapture(e.pointerId); } catch { /* gone */ } rope.style.left = e.clientX + 'px'; rope.style.top = e.clientY + 'px'; rope.firstElementChild.style.transform = ''; rope.classList.add('on'); });
@@ -125,8 +128,10 @@
   function toggleSound() { SOUND.set(!SOUND.isOn()); store.mute = !SOUND.isOn(); save(); soundLabel(); }
   $('pauseBtn').onclick = pause; $('resumeBtn').onclick = resume; document.querySelectorAll('.sound').forEach(b => { b.onclick = toggleSound; }); document.querySelectorAll('.lang').forEach(b => { b.onclick = () => { lang = store.lang = lang === 'pt' ? 'en' : 'pt'; save(); words(); }; });
   document.querySelectorAll('.howBtn').forEach(b => { b.onclick = () => { from = screen; show('how'); }; }); $('howClose').onclick = () => show(from); document.querySelectorAll('.quit').forEach(b => { b.onclick = () => { SOUND.sleep(false); show('title'); }; }); document.querySelectorAll('.againBtn').forEach(b => { b.onclick = () => startRun(level); });
-  $('nextBtn').onclick = () => startRun(result.lost || level === 2 ? level : level + 1); $('workBtn').onclick = $('rWork').onclick = () => { from = screen; show('work'); }; $('workClose').onclick = () => show('title'); $('workPlay').onclick = () => startRun(result && !result.lost ? Math.min(level + 1, 2, store.open - 1) : Math.min(level, store.open - 1));
-  $('cartName').addEventListener('input', e => { const name = e.target.value.replace(/[^\p{L}\p{N} !.'-]/gu, '').slice(0, 9); store.names[kid().name] = name.trim(); if (e.target.value !== name) e.target.value = name; save(); }); $('cartName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  $('nextBtn').onclick = () => startRun(result.lost || level === 2 ? level : level + 1); $('workBtn').onclick = $('rWork').onclick = () => { from = screen; show('work'); }; $('workClose').onclick = () => show('title'); $('workPlay').onclick = () => ride(result && !result.lost ? Math.min(level + 1, 2, store.open - 1) : Math.min(level, store.open - 1));
+  const typed = e => { const name = e.value.replace(/[^\p{L}\p{N} !.'-]/gu, '').slice(0, 12); if (e.value !== name) e.value = name; return name.trim(); };
+  $('playerName').addEventListener('input', e => typed(e.target)); $('ask').firstElementChild.onsubmit = e => { e.preventDefault(); store.player = typed($('playerName')); save(); startRun(level); };
+  $('cartName').addEventListener('input', e => { store.player = typed(e.target); save(); }); $('cartName').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (screen === 'run' && !run.over) pause(); else SOUND.sleep(true); } else if (screen !== 'pause') SOUND.sleep(false); });
   addEventListener('blur', () => { for (const k in keys) delete keys[k]; });
   const canvas = $('street'); const fit = () => DRAW.resize(canvas); addEventListener('resize', fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(canvas);
@@ -141,7 +146,7 @@
       if (me.state === 'ride' && !told.phones) { const p = run.track.people.find(q => q.kind === 'phones' && q.z > me.z + 8 && q.z < me.z + 24); if (p) once('phones', T('hPhones'), 3); }
       hud(); if (run.over && (endT += dt) > (run.over === 'lost' ? 3 : 2.8)) finish();
       DRAW.frame(run, clock, dt, { shake: calm ? 0 : shake + Math.max(0, me.v - 12) * 0.018 * (ride ? 1 : 0), style: style(), calm });
-    } else if (screen === 'title' || screen === 'how' || (screen === 'work' && from === 'title')) {
+    } else if (screen === 'title' || screen === 'how' || screen === 'ask' || (screen === 'work' && from === 'title')) {
       acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; SIM.drive(demo, demo.carts[0], 0.95, 1 / 60); SIM.step(demo, 1 / 60); } tell(demo, true); trail(demo, dt); if (demo.over && (endT += dt) > 5) { endT = 0; newDemo(); }
       DRAW.frame(demo, clock, dt, { quiet: true, style: style(), calm: true, side: innerWidth > 900 ? -1.5 : 0, horizon: innerHeight > innerWidth * 1.1 ? 0.33 : 0.31 });
     } else if (screen === 'result') { acc += dt; while (acc >= 1 / 60) { acc -= 1 / 60; SIM.step(run, 1 / 60); } run.events.length = 0; DRAW.frame(run, clock, dt, { style: style(), calm: true }); }

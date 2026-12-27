@@ -24,7 +24,7 @@
       lostTitle: 'A mamã ficou com o carrinho', lostSub: 'Três bancas são três bancas. Amanhã pedes desculpa e ela devolve-to.',
       rTime: 'Tempo', rTop: 'Velocidade máxima', rCaps: 'Tampinhas ganhas', rBest: 'Novo recorde!', opened: 'Abriu-se uma descida nova: {n}.',
       wTitle: 'Oficina', wHave: 'Tens {n} tampinhas', wPlank: 'Tábua', wPlankB: 'Vira mais depressa e escorrega menos.', wBearing: 'Rolamentos', wBearingB: 'Andam mais e ouvem-se mais longe.', wSoles: 'Solas de pneu', wSolesB: 'As sandálias duram mais.',
-      wPaint: 'Pintura', wName: 'Nome no carrinho', wMax: 'Completo', buy: 'Trocar por {n}', 
+      wPaint: 'Pintura', askTitle: 'Como te chamas?', askNote: 'O teu nome vai no carrinho, seja quem for que escolheres. Se deixares vazio, fica o nome de quem escolheste. Só fica guardado neste aparelho, e podes mudá-lo na oficina.', wName: 'O teu nome no carrinho', wMax: 'Completo', buy: 'Trocar por {n}', 
       credits: 'Um jogo da Maningue Nice Studios: Natu, chefe da equipa; Vivianne, responsável pelo design; Carlos, responsável pelos testes. As pessoas são inventadas e ninguém se magoa.'
     },
     en: {
@@ -50,7 +50,7 @@
       lostTitle: 'The mama kept your cart', lostSub: 'Three stalls are three stalls. Say sorry tomorrow and she’ll give it back.',
       rTime: 'Time', rTop: 'Top speed', rCaps: 'Bottle caps won', rBest: 'New record!', opened: 'A new descent is open: {n}.',
       wTitle: 'Workshop', wHave: 'You have {n} bottle caps', wPlank: 'Plank', wPlankB: 'Turns quicker and slides less.', wBearing: 'Bearings', wBearingB: 'They roll faster and carry further.', wSoles: 'Tyre soles', wSolesB: 'Your sandals last longer.',
-      wPaint: 'Paint', wName: 'Name on the cart', wMax: 'Complete', buy: 'Swap for {n}', 
+      wPaint: 'Paint', askTitle: 'What\'s your name?', askNote: 'Your name goes on the cart, whoever you ride as. Leave it empty to use the name of the kid you picked. It is only saved on this device, and you can change it in the workshop.', wName: 'Your name on the cart', wMax: 'Complete', buy: 'Swap for {n}', 
       credits: 'A game by Maningue Nice Studios: Natu, Manager of the Team; Vivianne, Game Designer Lead; Carlos, Test Lead. The people are invented, and nobody gets hurt.'
     }
   };
