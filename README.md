@@ -14,7 +14,7 @@ A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne 
 
 | | Keyboard | Phone or tablet |
 |---|---|---|
-| Steer | Left and right arrows, or A and D | Drag sideways |
+| Steer | Left and right arrows, or A and D | Tilt the phone, or drag sideways |
 | Brake with your sandals, or help pick up a stall | Space or down arrow | Round button (tap anywhere to pick up) |
 | Pause / sound | P / M | Buttons at the top |
 
@@ -24,6 +24,8 @@ A small game by **Maningue Nice Studios**: Natu (Manager of the Team), Vivianne 
 - **Potholes slow every cart and throw it sideways**, yours and the others'. The bottle caps show a way without holes, and there is always a way past.
 - Bottle caps buy a better plank, bigger bearings and tyre soles. Paint is free.
 - Before the first race the game asks for your name and paints it on your cart, whoever you ride as. It is only saved in the browser, and the workshop can change it.
+
+Tilting is on from the start on Android and has a button on the first screen and in the pause. On an iPhone, press that button and allow the sensor. Brave blocks motion sensors unless they are allowed under Settings, Site settings, Motion sensors; without a sensor the game says so and dragging still works. The numbers are `TILT` in `js/config.js`, the sums are in `js/tilt.js`.
 
 The game follows the browser's language and has a button to change it. Nothing to install or build: open `index.html`. For GitHub Pages: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 

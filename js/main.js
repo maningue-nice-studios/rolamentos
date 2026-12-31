@@ -20,9 +20,15 @@
     document.documentElement.lang = lang === 'pt' ? 'pt-MZ' : 'en';
     document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.dataset.t); }); document.querySelector('h1').textContent = C.NAME;
     document.querySelectorAll('.lang').forEach(b => { b.textContent = T('other'); b.setAttribute('aria-label', T('otherLabel')); b.lang = lang === 'pt' ? 'en' : 'pt'; });
-    $('pauseBtn').setAttribute('aria-label', T('pause')); for (const k of ['soles', 'strikes', 'caps']) $(k).setAttribute('aria-label', T(k)); soundLabel(); levels(); riders(); shop(); if (result) showResult(); for (const k in seen) delete seen[k];
+    $('pauseBtn').setAttribute('aria-label', T('pause')); for (const k of ['soles', 'strikes', 'caps']) $(k).setAttribute('aria-label', T(k)); soundLabel(); tiltLabel(); levels(); riders(); shop(); if (result) showResult(); for (const k in seen) delete seen[k];
   }
   function soundLabel() { document.querySelectorAll('.sound').forEach(b => { b.setAttribute('aria-label', T(SOUND.isOn() ? 'soundOff' : 'soundOn')); b.classList.toggle('off', !SOUND.isOn()); }); }
+  // Tilt steering is on from the start on Android; iPhones ask the player first, so there it waits for the button.
+  const phone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (touch && /Mac/.test(navigator.platform)), tilting = () => phone && !!window.DeviceOrientationEvent && (store.tilt ?? /Android/i.test(navigator.userAgent));
+  function tiltLabel() { document.querySelectorAll('.tilt').forEach(b => { b.hidden = !phone || !window.DeviceOrientationEvent; b.textContent = T(tilting() && TILT.state !== 'none' ? 'tiltOn' : 'tiltOff'); b.setAttribute('aria-pressed', tilting() && TILT.state !== 'none'); }); document.querySelectorAll('.tiltNote').forEach(p => { p.hidden = !(tilting() && TILT.state === 'none'); }); }
+  function toggleTilt() { if (tilting() && TILT.state !== 'none') { store.tilt = false; TILT.off(); } else { store.tilt = true; TILT.ask(); } save(); tiltLabel(); }
+  // keep the screen lit while steering without touching it
+  let awake = null; function stayAwake(on) { if (!on) { if (awake) awake.then(l => l && l.release()).catch(() => {}); awake = null; } else if (!awake && navigator.wakeLock) awake = navigator.wakeLock.request('screen').catch(() => null); }
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; };
   function levels() {
     $('levels').replaceChildren(...C.LEVELS.map((l, i) => { const b = el('button'); b.type = 'button'; b.disabled = i >= store.open; b.append(el('b', T('levels')[i]), el('span', b.disabled ? T('locked') : T('levelNote')[i]), el('small', b.disabled ? '' : store.best[i] ? T('best', secs(store.best[i])) : T('play'))); b.onclick = () => ride(i); return b; }));
@@ -41,7 +47,7 @@
 
   // ---------- screens ----------
   function show(name) {
-    screen = name; document.body.dataset.screen = name; for (const id of ['title', 'how', 'work', 'ask', 'pause', 'result']) $(id).hidden = id !== name;
+    screen = name; document.body.dataset.screen = name; stayAwake(name === 'run' && TILT.state === 'on'); for (const id of ['title', 'how', 'work', 'ask', 'pause', 'result']) $(id).hidden = id !== name;
     const b = document.querySelector(`#${name} .main`) || document.querySelector(`#${name} button:not(:disabled)`); if (b && !touch) b.focus({ preventScroll: true });
     if (name !== 'run') { drag.on = false; $('rope').classList.remove('on'); hint(''); SOUND.roll(0, 0, false, false); } if (name === 'work') shop(); if (name === 'title') { levels(); newDemo(); }
   }
@@ -49,9 +55,11 @@
   // the first race waits for the player's name; an empty name means the kid's own
   function ride(i) { if (store.player !== null) { startRun(i); return; } level = i; show('ask'); $('playerName').value = ''; $('playerName').placeholder = kid().name; $('playerName').focus({ preventScroll: true }); }
   function startRun(i) {
+    if (tilting() && TILT.state !== 'on') TILT.ask();
     level = i; SOUND.start(); SOUND.sleep(false); run = SIM.newRun(level, store.gear, store.rider); result = null; told = {}; acc = 0; shake = 0; endT = 0; top = 0; drag.on = false; held = false; for (const k in keys) delete keys[k]; DRAW.clear(); $('help').hidden = true; show('run'); if (document.activeElement) document.activeElement.blur();
-    if ((store.seen.steer || 0) < 3) { store.seen.steer = (store.seen.steer || 0) + 1; hint(T(touch ? 'hSteerTouch' : 'hSteer'), 6); }
+    if (TILT.state === 'on') tiltHint(); else if ((store.seen.steer || 0) < 3) { store.seen.steer = (store.seen.steer || 0) + 1; hint(T(touch ? 'hSteerTouch' : 'hSteer'), 6); }
   }
+  function tiltHint() { if ((store.seen.tilt || 0) < 3) { store.seen.tilt = (store.seen.tilt || 0) + 1; hint(T('hSteerTilt'), 6); } }
   function finish() {
     const me = run.carts[0], lost = run.over === 'lost', place = run.order.indexOf(0), won = me.caps + (lost ? 0 : C.PRIZE[place]); store.caps += won; let best = false, opened = 0;
     if (!lost) { if (!store.best[level] || me.done < store.best[level]) { best = true; store.best[level] = me.done; } if (level + 2 > store.open && level < 2) { store.open = level + 2; opened = level + 1; } }
@@ -105,7 +113,7 @@
   }
 
   // ---------- controls ----------
-  const keys = {}, drag = { on: false, id: 0, x0: 0, v: 0 }; let held = false, taps = 0;
+  const keys = {}, drag = { on: false, moved: false, id: 0, x0: 0, v: 0 }; let held = false, taps = 0;
   const DIR = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }, STOP = { Space: 1, ArrowDown: 1, KeyS: 1 };
   const tapHelp = () => { if (run && run.carts[0].state === 'help') { run.carts[0].in.tap += 1; SOUND.fx('pick'); return true; } return false; };
   addEventListener('keydown', e => {
@@ -116,16 +124,17 @@
   $('ask').addEventListener('keydown', e => { if (e.key === 'Escape') show('title'); });
   addEventListener('keyup', e => { delete keys[e.code]; });
   const pad = $('pad'), rope = $('rope'), R = 52;
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); touch = e.pointerType !== 'mouse'; if (touch) document.body.classList.add('touch'); if (tapHelp()) return; if (drag.on) return; Object.assign(drag, { on: true, id: e.pointerId, x0: e.clientX, v: 0 }); try { pad.setPointerCapture(e.pointerId); } catch { /* gone */ } rope.style.left = e.clientX + 'px'; rope.style.top = e.clientY + 'px'; rope.firstElementChild.style.transform = ''; rope.classList.add('on'); });
-  pad.addEventListener('pointermove', e => { if (!drag.on || e.pointerId !== drag.id) return; let d = e.clientX - drag.x0; if (Math.abs(d) > R * 1.25) { drag.x0 = e.clientX - Math.sign(d) * R * 1.25; d = Math.sign(d) * R * 1.25; rope.style.left = drag.x0 + 'px'; } const k = SIM.clamp(d / R, -1, 1); drag.v = Math.sign(k) * Math.abs(k) ** 1.25; rope.firstElementChild.style.transform = `translateX(${k * R}px) rotate(${k * 30}deg)`; });
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); touch = e.pointerType !== 'mouse'; if (touch) document.body.classList.add('touch'); if (tapHelp()) return; if (drag.on) return; Object.assign(drag, { on: true, moved: false, id: e.pointerId, x0: e.clientX, v: 0 }); try { pad.setPointerCapture(e.pointerId); } catch { /* gone */ } rope.style.left = e.clientX + 'px'; rope.style.top = e.clientY + 'px'; rope.firstElementChild.style.transform = ''; rope.classList.add('on'); });
+  pad.addEventListener('pointermove', e => { if (!drag.on || e.pointerId !== drag.id) return; let d = e.clientX - drag.x0; if (Math.abs(d) > 8) drag.moved = true; if (Math.abs(d) > R * 1.25) { drag.x0 = e.clientX - Math.sign(d) * R * 1.25; d = Math.sign(d) * R * 1.25; rope.style.left = drag.x0 + 'px'; } const k = SIM.clamp(d / R, -1, 1); drag.v = Math.sign(k) * Math.abs(k) ** 1.25; rope.firstElementChild.style.transform = `translateX(${k * R}px) rotate(${k * 30}deg)`; });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(n, e => { if (e.pointerId === drag.id) { drag.on = false; drag.v = 0; rope.classList.remove('on'); } });
   $('act').addEventListener('pointerdown', e => { e.preventDefault(); if (tapHelp()) return; held = true; $('act').classList.add('held'); try { $('act').setPointerCapture(e.pointerId); } catch { /* gone */ } });
   for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) $('act').addEventListener(n, () => { held = false; $('act').classList.remove('held'); });
   addEventListener('contextmenu', e => { if (screen === 'run') e.preventDefault(); });
-  function steer(c) { let k = 0; for (const n in DIR) if (keys[n]) k += DIR[n]; c.in.steer = k ? SIM.clamp(k, -1, 1) : drag.on ? drag.v : 0; c.in.brake = held || Object.keys(STOP).some(n => keys[n]); }
+  function steer(c) { let k = 0; for (const n in DIR) if (keys[n]) k += DIR[n]; c.in.steer = k ? SIM.clamp(k, -1, 1) : drag.on && (drag.moved || TILT.state !== 'on') ? drag.v : TILT.value(); c.in.brake = held || Object.keys(STOP).some(n => keys[n]); }
 
   function pause() { if (screen === 'run' && !run.over) { show('pause'); SOUND.sleep(true); } } function resume() { SOUND.sleep(false); show('run'); last = 0; for (const k in keys) delete keys[k]; held = false; }
   function toggleSound() { SOUND.set(!SOUND.isOn()); store.mute = !SOUND.isOn(); save(); soundLabel(); }
+  document.querySelectorAll('.tilt').forEach(b => { b.onclick = toggleTilt; }); TILT.onchange(s => { tiltLabel(); if (screen === 'run') { stayAwake(s === 'on'); if (s === 'on' && run.t < 2) tiltHint(); if (s === 'none') once('noTilt', T('hTiltNone'), 5); } }); if (tilting()) TILT.listen();
   $('pauseBtn').onclick = pause; $('resumeBtn').onclick = resume; document.querySelectorAll('.sound').forEach(b => { b.onclick = toggleSound; }); document.querySelectorAll('.lang').forEach(b => { b.onclick = () => { lang = store.lang = lang === 'pt' ? 'en' : 'pt'; save(); words(); }; });
   document.querySelectorAll('.howBtn').forEach(b => { b.onclick = () => { from = screen; show('how'); }; }); $('howClose').onclick = () => show(from); document.querySelectorAll('.quit').forEach(b => { b.onclick = () => { SOUND.sleep(false); show('title'); }; }); document.querySelectorAll('.againBtn').forEach(b => { b.onclick = () => startRun(level); });
   $('nextBtn').onclick = () => startRun(result.lost || level === 2 ? level : level + 1); $('workBtn').onclick = $('rWork').onclick = () => { from = screen; show('work'); }; $('workClose').onclick = () => show('title'); $('workPlay').onclick = () => ride(result && !result.lost ? Math.min(level + 1, 2, store.open - 1) : Math.min(level, store.open - 1));
@@ -140,7 +149,7 @@
   function advance(dt) {
     clock += dt; shake = Math.max(0, shake - dt * 2.4); if (hintT > 0 && (hintT -= dt) <= 0) hint('');
     if (screen === 'run') {
-      const me = run.carts[0]; acc += dt; while (acc >= STEP) { acc -= STEP; steer(me); SIM.step(run, STEP); }
+      const me = run.carts[0]; if (run.t < 0) TILT.settle(dt); acc += dt; while (acc >= STEP) { acc -= STEP; steer(me); SIM.step(run, STEP); }
       tell(run); trail(run, dt); top = Math.max(top, me.v); const ride = me.state === 'ride' && me.y < 0.02; SOUND.roll(me.state === 'ride' || me.state === 'done' ? me.v : 0, me.skid || 0, me.braking, ride || me.state === 'done');
       const n = Math.floor(me.z / 1.3); if (n !== clack) { clack = n; if (ride) SOUND.fx('clack', me.v); }
       if (me.state === 'ride' && !told.phones) { const p = run.track.people.find(q => q.kind === 'phones' && q.z > me.z + 8 && q.z < me.z + 24); if (p) once('phones', T('hPhones'), 3); }

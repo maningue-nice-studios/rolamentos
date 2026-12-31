@@ -40,6 +40,10 @@
     PLANK: [0, 40, 90], BEARING: [0, 45, 100], SOLES: [0, 30, 70],
     PAINT: ['#D93A20', '#1E6673', '#F0B02E', '#5B2350', '#2F8757', '#E46A92'],
 
+    // ---- Steering by tilting the phone: degrees that do nothing, degrees for full lock, how gentle the middle is,
+    //      furthest start position that counts as straight, smoothing and how long to wait for the sensor (ms) ----
+    TILT: { DEAD: 2, FULL: 20, CURVE: 1.25, ZERO: 15, SMOOTH: 50, WAIT: 1500 },
+
     // ---- Who is racing: Natu's names; the looks not described by Natu are placeholders ----
     KIDS: [
       { name: 'Tula Tula', skin: '#6B4129', shirt: '#F6C445', shorts: '#5B2350', hair: 'locks', hc: '#2563D9', hl: '#6BA0FF', paint: 5 },

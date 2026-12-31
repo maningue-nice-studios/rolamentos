@@ -40,7 +40,8 @@
       <p class="pitch" data-t="pitch"></p>
       <p id="whoLabel" data-t="who"></p><div id="riders" role="group" aria-labelledby="whoLabel"></div>
       <div id="levels"></div>
-      <div class="buttons"><button id="workBtn" type="button" data-t="workshop"></button><button class="howBtn" type="button" data-t="how"></button><button class="lang" type="button"></button></div>
+      <div class="buttons"><button id="workBtn" type="button" data-t="workshop"></button><button class="howBtn" type="button" data-t="how"></button><button class="tilt" type="button" hidden></button><button class="lang" type="button"></button></div>
+      <p class="tiltNote" hidden data-t="tiltNone"></p>
       <p class="credits"><span data-t="credits"></span> <b data-t="safe"></b></p>
     </div>
   </section>
@@ -77,7 +78,8 @@
 
   <section id="pause" class="panel small" hidden>
     <h2 data-t="paused"></h2>
-    <div class="buttons"><button id="resumeBtn" class="main" type="button" data-t="resume"></button><button class="againBtn" type="button" data-t="again"></button><button class="lang" type="button"></button><button class="quit" type="button" data-t="quit"></button></div>
+    <div class="buttons"><button id="resumeBtn" class="main" type="button" data-t="resume"></button><button class="againBtn" type="button" data-t="again"></button><button class="tilt" type="button" hidden></button><button class="lang" type="button"></button><button class="quit" type="button" data-t="quit"></button></div>
+    <p class="tiltNote" hidden data-t="tiltNone"></p>
   </section>
 
   <section id="result" class="panel" hidden>
@@ -91,6 +93,6 @@
   <symbol id="tomato" viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="10" ry="9" fill="#D93A20"/><path d="M12 8l-5-3 4 0 1-4 1 4 4 0z" fill="#2F8757"/><ellipse cx="8" cy="11" rx="2.6" ry="2" fill="#FF9A7A"/></symbol>
   <symbol id="cap" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#B07A12" stroke="#B07A12" stroke-dasharray="2.2 2.2" stroke-width="1.6"/><circle cx="12" cy="12" r="9" fill="#FFCF4A"/><circle cx="12" cy="12" r="4.4" fill="#D93A20"/></symbol>
 </svg>
-<script src="js/config.js"></script><script src="js/texts.js"></script><script src="js/sim.js"></script><script src="js/sprites.js"></script><script src="js/draw.js"></script><script src="js/sound.js"></script><script src="js/main.js"></script>
+<script src="js/config.js"></script><script src="js/texts.js"></script><script src="js/sim.js"></script><script src="js/tilt.js"></script><script src="js/sprites.js"></script><script src="js/draw.js"></script><script src="js/sound.js"></script><script src="js/main.js"></script>
 </body>
 </html>
