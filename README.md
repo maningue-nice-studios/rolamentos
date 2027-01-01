@@ -29,6 +29,10 @@ Tilting is on from the start on Android and has a button on the first screen and
 
 The game follows the browser's language and has a button to change it. Nothing to install or build: open `index.html`. For GitHub Pages: Settings, Pages, Deploy from a branch, `main`, `/ (root)`.
 
+## Counting visits
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com), without cookies: how many people open the game, press play and reach the end of a race. The player's name is never sent. It is set up in [`visits.js`](https://github.com/maningue-nice-studios/maningue-nice-studios.github.io/blob/main/visits.js) on the studio page, and the game plays the same without it.
+
 ## For testing
 
 `js/config.js` holds the numbers that set the difficulty. The rules in `js/sim.js` run without a browser:

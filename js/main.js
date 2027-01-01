@@ -15,6 +15,9 @@
   const secs = t => { const n = t.toFixed(1); return (lang === 'pt' ? n.replace('.', ',') : n) + ' s'; };
   let screen = 'title', level = Math.min(store.open, 3) - 1, run, demo, result = null, clock = 0, acc = 0, last = 0, shake = 0, hintT = 0, endT = 0, told = {}, top = 0, clack = 0, spoke = 0, petals = 0, from = 'title';
 
+  // Counted by /visits.js on the studio's page, when it is there. Only these fixed words, never the player's name.
+  const tellVisits = what => { (window.VISITS = window.VISITS || []).push(what); };
+
   // ---------- words ----------
   function words() {
     document.documentElement.lang = lang === 'pt' ? 'pt-MZ' : 'en';
@@ -55,12 +58,14 @@
   // the first race waits for the player's name; an empty name means the kid's own
   function ride(i) { if (store.player !== null) { startRun(i); return; } level = i; show('ask'); $('playerName').value = ''; $('playerName').placeholder = kid().name; $('playerName').focus({ preventScroll: true }); }
   function startRun(i) {
+    tellVisits('play');
     if (tilting() && TILT.state !== 'on') TILT.ask();
     level = i; SOUND.start(); SOUND.sleep(false); run = SIM.newRun(level, store.gear, store.rider); result = null; told = {}; acc = 0; shake = 0; endT = 0; top = 0; drag.on = false; held = false; for (const k in keys) delete keys[k]; DRAW.clear(); $('help').hidden = true; show('run'); if (document.activeElement) document.activeElement.blur();
     if (TILT.state === 'on') tiltHint(); else if ((store.seen.steer || 0) < 3) { store.seen.steer = (store.seen.steer || 0) + 1; hint(T(touch ? 'hSteerTouch' : 'hSteer'), 6); }
   }
   function tiltHint() { if ((store.seen.tilt || 0) < 3) { store.seen.tilt = (store.seen.tilt || 0) + 1; hint(T('hSteerTilt'), 6); } }
   function finish() {
+    tellVisits('finish');
     const me = run.carts[0], lost = run.over === 'lost', place = run.order.indexOf(0), won = me.caps + (lost ? 0 : C.PRIZE[place]); store.caps += won; let best = false, opened = 0;
     if (!lost) { if (!store.best[level] || me.done < store.best[level]) { best = true; store.best[level] = me.done; } if (level + 2 > store.open && level < 2) { store.open = level + 2; opened = level + 1; } }
     result = { lost, place, won, time: me.done, best, opened, top }; save(); show('result'); showResult();
